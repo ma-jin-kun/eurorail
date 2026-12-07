@@ -1,0 +1,36 @@
+name: 写真を取り込む
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - data/photos.js
+      - tools/fetch_photos.py
+      - .github/workflows/photos.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: photos
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wikimedia Commons から写真を取り込む
+        run: python3 tools/fetch_photos.py
+      - name: 取り込んだ写真をリポジトリに入れる
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add photos
+          if git diff --cached --quiet; then
+            echo "変わった写真はありません"
+          else
+            git commit -m "写真を Wikimedia Commons から取り込む"
+            git push
+          fi
