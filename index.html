@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ヨーロッパ高速鉄道</title>
+<style>
+/* VOICE: 鉄道好きと、はじめてヨーロッパの列車に乗る人の両方が使う、落ち着いた学習アプリ。シリーズ（euro1989、euroheritage）と同じ紙と墨の調子。
+   IDEA: 駅の売店で買うヨーロッパ鉄道地図帳。速さで色を分けた路線図と、列車の銘板と、時刻表の欄外の注記。
+   PICTURE: 白地図に高速線を最高速度の色で引いた路線図。鉄研モードでは開業年のスライダーで線が伸びていく。
+   COLOUR and TYPE: 墨の帯と紙色の地。300km/h以上=朱、250km/h台=山吹、200km/h台=藍、それ未満=灰。見出しは明朝、本文はゴシック。
+   LAYOUT: 地図の画面は左に一覧、右に地図。狭い画面では地図が上、一覧が下。詳しい情報は下から出るカードで。 */
+:root{--ink:#1f2226;--ink2:#3a3f46;--muted:#5f656e;--paper:#f6f3ec;--card:#fffdf9;--line:#ddd5c6;--line2:#ebe5d9;--accent:#c8372d;--accent-d:#9e261e;--sea:#dde9ef;--land:#fffdf8;--out:#e6e0d4;--v300:#c8372d;--v250:#d98a1c;--v200:#2f6fb1;--v160:#7a7f87;--hd:52px;--r:10px;
+--sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#ece7dd;--ink2:#d3ccbf;--muted:#a9a296;--paper:#17191c;--card:#202328;--line:#3b3f46;--line2:#2c3036;--accent:#ff6b5e;--accent-d:#ff8b80;--sea:#1c2a33;--land:#2f3338;--out:#24272b;--v300:#ff6b5e;--v250:#f2b64a;--v200:#6aa8f0;--v160:#9aa0a8;color-scheme:dark}}
+:root[data-theme=dark]{--ink:#ece7dd;--ink2:#d3ccbf;--muted:#a9a296;--paper:#17191c;--card:#202328;--line:#3b3f46;--line2:#2c3036;--accent:#ff6b5e;--accent-d:#ff8b80;--sea:#1c2a33;--land:#2f3338;--out:#24272b;--v300:#ff6b5e;--v250:#f2b64a;--v200:#6aa8f0;--v160:#9aa0a8;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--accent-d)}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.3;letter-spacing:.02em;text-wrap:balance;word-break:auto-phrase}
+:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.muted{color:var(--muted)}.small{font-size:13px}.flag{width:20px;height:14px;border-radius:2px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+body[data-mode=guide] .t-only{display:none!important}body[data-mode=tekken] .g-only{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-mode="guide">
+<style>
+#hd{position:sticky;top:0;z-index:50;height:var(--hd);background:#1f2226;color:#f4efe6;display:flex;align-items:center;gap:12px;padding:0 12px}
+#hd .logo{display:flex;align-items:baseline;gap:6px;text-decoration:none;color:inherit;white-space:nowrap;flex:none;font-family:var(--serif)}
+#hd .logo b{font-size:20px;color:#ff6b5e}#hd .logo span{font-size:15px}
+#nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;height:100%;align-items:center}#nav::-webkit-scrollbar{display:none}
+#nav a{flex:none;color:#d9d2c5;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px;white-space:nowrap}
+#nav a:hover{background:rgba(255,255,255,.08);color:#fff}#nav a.on{background:#f4efe6;color:#1f2226;font-weight:700}
+.modesw{display:flex;flex:none;border:1px solid #5a5f66;border-radius:999px;padding:2px}
+.modesw button{border:0;background:none;color:#d9d2c5;border-radius:999px;padding:4px 12px;font-size:14px;min-height:34px;white-space:nowrap}
+.modesw button[aria-pressed=true]{background:#f4efe6;color:#1f2226;font-weight:700}
+@media (max-width:760px){#hd{flex-wrap:wrap;height:auto;padding:6px 10px;gap:6px}#hd .logo span{display:none}#nav{order:3;flex-basis:100%;height:40px}}
+main{max-width:1400px;margin:0 auto;padding:14px 16px 60px}
+.view{display:none}.view.on{display:block}
+.proto{font-size:13px;color:var(--muted);margin:0 0 8px}
+</style>
+<header id="hd">
+  <a class="logo" href="#top"><b>ヨーロッパ</b><span>高速鉄道</span></a>
+  <nav id="nav" aria-label="画面">
+    <a href="#top">トップ</a><a href="#map">地図</a><a href="#trains">列車図鑑</a><a href="#words">用語集</a><a href="#sources">出典</a>
+  </nav>
+  <div class="modesw" role="group" aria-label="モード">
+    <button id="m-guide" aria-pressed="true">旅のガイド</button><button id="m-tekken" aria-pressed="false">鉄研</button>
+  </div>
+</header>
+<main>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;align-items:center;margin-top:6px}
+.hero h1{font-size:clamp(30px,4.4vw,50px);line-height:1.08;margin:0 0 10px}
+.ib{display:inline-block}.hero .lead{margin:0 0 18px;max-width:34em}
+.hpic{background:var(--sea);border-radius:14px;overflow:hidden;border:1px solid var(--line);aspect-ratio:5/4}
+.hpic svg{display:block;width:100%;height:100%}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mcard{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.mcard:hover{border-color:var(--ink2)}.mcard[aria-pressed=true]{border-color:var(--accent)}
+.mcard b{font-family:var(--serif);font-size:21px}.mcard span{font-size:14px;color:var(--muted);line-height:1.55}
+.mcard .go{margin-top:4px;font-size:14px;color:var(--accent-d);font-weight:700}
+.news{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.news h2{font-size:22px;margin:0 0 8px}
+.nl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.nl li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.nl time{font-weight:700;white-space:nowrap;font-size:14px}
+.nl p{margin:0}
+@media (max-width:860px){.hero,.news{grid-template-columns:minmax(0,1fr)}.hpic{order:-1;aspect-ratio:16/10}}
+@media (max-width:480px){.modes{grid-template-columns:1fr}}
+</style>
+<section id="v-top" class="view">
+  <div class="hero">
+    <div>
+      <h1><span class="ib">ヨーロッパの</span><span class="ib">高速鉄道を、</span><span class="ib">地図と列車で</span></h1>
+      <p class="lead">ヨーロッパには、時速300kmで走る線が国境を越えてつながっています。まずはモードを選んでください。あとから上の切り替えボタンで、いつでも変えられます。</p>
+      <div class="modes">
+        <button class="mcard" data-mode="guide"><b>旅のガイド</b><span>はじめてヨーロッパの列車に乗る人へ。主な区間の所要時間、予約の受付開始、駅や車内で目にすることばを案内します。</span><span class="go">地図を開く →</span></button>
+        <button class="mcard" data-mode="tekken"><b>鉄研</b><span>鉄道が好きな高校生へ。開業年の移り変わり、最高速度、電化方式や車両のしくみまで、くわしく調べられます。</span><span class="go">地図を開く →</span></button>
+      </div>
+    </div>
+    <a class="hpic" href="#map" aria-label="高速鉄道の地図を開く"><svg id="hsvg" role="img" aria-label="ヨーロッパの高速鉄道網の地図"></svg></a>
+  </div>
+  <div class="news">
+    <div>
+      <h2>最近とこれからの動き</h2>
+      <ul class="nl">
+        <li><time>2026年12月13日</time><p>ヨーロッパの多くの国で、年に1回のダイヤ改正があります（予定）。ドイツではラシュタット・トンネルが開通し、最高250km/hで走れるようになります。</p></li>
+        <li><time>2026年11月</time><p>フランスの新しいTGV「TGV M」が、パリ〜マルセイユで営業を始めました。</p></li>
+        <li><time>2026年6月</time><p>シュトゥットガルト21（地下の新しい中央駅）の開業は、2031年末にのびると発表されました。</p></li>
+        <li><time>2025年12月</time><p>オーストリアのコーラルム線が開業し、グラーツ〜クラーゲンフルトが大きく短くなりました。</p></li>
+        <li><time>2025年11月</time><p>欧州委員会が、2040年までにヨーロッパの高速鉄道網を完成させる計画を出しました。</p></li>
+      </ul>
+    </div>
+    <div>
+      <h2>このアプリでできること</h2>
+      <ul class="nl">
+        <li><time>地図</time><p>高速線を速さの色で表示。駅や区間を押すと、所要時間、予約の受付開始、Googleマップの経路が出ます。</p></li>
+        <li><time>列車図鑑</time><p>TGV、ICE、フレッチャロッサなど31形式。鉄研モードでは車両のしくみや電化方式も。</p></li>
+        <li><time>用語集</time><p>案内板や切符のことばを5か国語で。列車の種類の読み方と、鉄研向けの技術のことば。</p></li>
+        <li><time>くわしい地図</time><p>OpenRailwayMapで、本当の線路の形、最高速度、電化方式を見られます。</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.mwrap{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:14px;align-items:start}
+.mside{display:flex;flex-direction:column;gap:10px}
+.qin{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.ch{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;line-height:1.3;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.ch:hover{border-color:var(--ink2)}.ch[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.yr{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.yr .yh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.yr output{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1}
+.yr input{width:100%;accent-color:var(--accent);height:30px}
+.yr p{margin:2px 0 0;font-size:14px;min-height:3em}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;white-space:nowrap;border:0;background:none;padding:8px 12px;font-size:15px;border-bottom:3px solid transparent;margin-bottom:-1px;min-height:44px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--accent);font-weight:700}
+#plist{max-height:calc(100svh - 300px);overflow:auto;padding-right:2px}
+.grp{font-size:13px;color:var(--muted);margin:12px 0 4px;display:flex;align-items:center;gap:6px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line2);background:none;padding:9px 4px}
+.it:hover,.it.act{background:var(--card)}
+.it b{font-weight:600}.it .r{font-weight:700;white-space:nowrap;text-align:right}.it .s{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.sw{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.mmap{position:relative;background:var(--sea);border:1px solid var(--line);border-radius:14px;overflow:hidden;height:calc(100svh - var(--hd) - 40px);min-height:460px;touch-action:none}
+#svg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+#land path{fill:var(--out);stroke:var(--line);stroke-width:.4}#land path.in{fill:var(--land)}
+#lns polyline,#hl polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#lns .ln{stroke-width:3.2}#lns .up{stroke-width:1.8}#lns .fut{stroke-dasharray:5 4;stroke-width:2.4}#lns .pln{stroke-dasharray:1.5 4;stroke-width:2.6}
+.v300{stroke:var(--v300)}.v250{stroke:var(--v250)}.v200{stroke:var(--v200)}.v160{stroke:var(--v160)}
+#lns.dim polyline{opacity:.25}
+#hl polyline{stroke-width:6}#hl polyline.ring{stroke:var(--ink);stroke-width:9;opacity:.18}
+#hit polyline{fill:none;stroke:transparent;stroke-width:14;vector-effect:non-scaling-stroke}#hl{pointer-events:none}
+#sts circle{fill:var(--card);stroke:var(--ink);vector-effect:non-scaling-stroke;stroke-width:1.4}#sts circle.m{fill:var(--ink)}#sts circle.sel{fill:var(--accent);stroke:var(--accent)}
+#sts circle.h{fill:transparent;stroke:none}
+#lbl text{font-family:var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-linejoin:round;pointer-events:none}
+.mapbtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.mapbtns button,#to-detail{min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mapbtns button[data-z="0"]{font-size:13px}
+#to-detail{position:absolute;right:10px;bottom:10px;font-size:14px;padding:0 12px;font-weight:700}
+.legend{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.6;max-width:calc(100% - 180px)}
+.legend div{white-space:nowrap}
+.legend .k{display:inline-block;width:26px;height:0;border-top:4px solid;vertical-align:middle;margin-right:6px}
+#tip{position:absolute;display:none;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;padding:3px 8px;border-radius:6px;max-width:260px}
+@media (max-width:860px){.mwrap{grid-template-columns:minmax(0,1fr)}.mmap{order:-1;height:58svh;min-height:340px}#plist{max-height:none}}
+@media (max-width:480px){.legend{font-size:12px;max-width:calc(100% - 130px)}.legend .opt{display:none}}
+</style>
+<section id="v-map" class="view">
+  <p class="proto">試作版。所要時間や本数は「目安」と書いたものが多く、公式の時刻表でまだ確かめていません。</p>
+  <div class="mwrap">
+    <aside class="mside">
+      <input id="mq" class="qin" type="search" placeholder="都市や駅で探す（例：パリ、ミラノ）" aria-label="都市や駅で探す">
+      <div class="yr t-only">
+        <div class="yh"><label for="yr">開業年で見る</label><output id="yrv">2026</output></div>
+        <input id="yr" type="range" min="1976" max="2040" step="1" value="2026">
+        <p id="yrcap"></p>
+      </div>
+      <div class="chips"><button class="ch" id="f-fut" aria-pressed="false">建設中・計画中も表示</button><button class="ch" id="f-up" aria-pressed="true">改良線も表示</button></div>
+      <div class="tabs" role="tablist"><button role="tab" data-p="sec">主な区間</button><button role="tab" data-p="line">高速線</button><button role="tab" data-p="sta">駅</button></div>
+      <div id="plist"></div>
+    </aside>
+    <div class="mmap" id="mmap">
+      <svg id="svg" role="img" aria-label="ヨーロッパの高速鉄道網の地図。線を押すと路線の説明、点を押すと駅の説明が出ます"><rect id="sea" fill="var(--sea)"/><g id="wld"><g id="land"></g><g id="lns"></g><g id="hit"></g><g id="hl"></g><g id="sts"></g><g id="lbl"></g></g></svg>
+      <div class="mapbtns"><button data-z="1.6" aria-label="拡大">＋</button><button data-z="0.625" aria-label="縮小">−</button><button data-z="0">全体</button></div>
+      <div class="legend" aria-label="凡例">
+        <div><span class="k" style="border-color:var(--v300)"></span>300km/h以上</div>
+        <div><span class="k" style="border-color:var(--v250)"></span>250〜299km/h</div>
+        <div><span class="k" style="border-color:var(--v200)"></span>200〜249km/h</div>
+        <div class="opt"><span class="k" style="border-color:var(--v160)"></span>200km/h未満</div>
+        <div class="opt"><span class="k" style="border-top-style:dashed;border-color:var(--ink2)"></span>建設中・計画中</div>
+      </div>
+      <button id="to-detail">くわしい鉄道地図</button>
+      <div id="tip"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.vh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vh h1{font-size:clamp(28px,3.4vw,40px);margin:4px 0 6px}
+.tbar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.tbar .qin{flex:1 1 220px}
+.sel{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
+.tc{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;overflow:hidden;padding:0}
+.tc:hover{border-color:var(--ink2)}
+.plate{display:flex;align-items:baseline;gap:6px;padding:12px 14px 10px;color:#fff;font-family:var(--serif)}
+.plate .n{font-size:38px;font-weight:700;line-height:1}.plate .u{font-size:14px}
+.b-v300{background:#b8322a}.b-v250{background:#b8701a}.b-v200{background:#2a5f99}.b-v160{background:#5d636b}
+.tc .tb{padding:10px 14px 12px;display:flex;flex-direction:column;gap:3px}
+.tc .tn{font-weight:700;line-height:1.35}.tc .tm{font-size:13px;color:var(--muted)}
+.spd{margin:8px 0 4px;display:flex;flex-direction:column;gap:4px}
+.srow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;border:0;background:none;padding:2px 0;text-align:left}
+.srow .bar{height:12px;border-radius:3px}.srow .v{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.srow.ref .bar{background:repeating-linear-gradient(90deg,var(--ink2) 0 6px,transparent 6px 9px)}.srow.ref{color:var(--muted)}
+@media (max-width:520px){.srow{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.8em;font-size:13px}}
+</style>
+<section id="v-trains" class="view">
+  <div class="vh"><h1>列車図鑑</h1><p class="small muted">31形式。写真は準備中です。</p></div>
+  <div class="tbar"><input id="tq" class="qin" type="search" placeholder="列車の名前や国で探す" aria-label="列車を探す">
+    <select id="tsort" class="sel" aria-label="並べ方"><option value="v">速い順</option><option value="y">新しい順</option><option value="c">国の順</option></select></div>
+  <div class="chips" id="tcc"></div>
+  <div class="tgrid" id="tgrid"></div>
+  <section class="t-only">
+    <h2 style="font-size:22px;margin:28px 0 0">最高営業速度くらべ</h2>
+    <div class="spd" id="spd"></div>
+    <p class="small muted" style="margin:4px 0 0">日本の新幹線（点線）は比べるための参考です。営業最高速度は、線路の条件で区間ごとに違います。</p>
+  </section>
+</section>
+
+<style>
+.wtab{margin:4px 0 10px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line2)}
+th{background:var(--line2);font-weight:700;white-space:nowrap;position:sticky;top:0}
+td.w{font-weight:700}td.n{min-width:16em}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:8px 10px;border-bottom:1px solid var(--line2)}.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px}.stack td:empty{display:none}td.n{min-width:0}}
+</style>
+<section id="v-words" class="view">
+  <div class="vh"><h1>用語集</h1><p class="small muted">外国語の言い方は作るときに各国の鉄道会社の表示と照らし合わせます。空欄は、確かめられなかったところです。</p></div>
+  <div class="tabs wtab" role="tablist"><button role="tab" data-w="travel">駅と列車のことば</button><button role="tab" data-w="cats">列車の種類（国別）</button><button role="tab" data-w="tech">鉄研の用語</button></div>
+  <input id="wq" class="qin" type="search" placeholder="ことばで探す（例：番線、予約、ETCS）" aria-label="ことばで探す" style="margin-bottom:10px">
+  <div class="tw" id="wtab"></div>
+</section>
+
+<style>
+.src{max-width:56em}.src h2{font-size:22px;margin:22px 0 6px}.src li{margin:4px 0}
+</style>
+<section id="v-sources" class="view">
+  <div class="src">
+    <h1 style="font-size:clamp(28px,3.4vw,40px);margin:4px 0">出典とクレジット</h1>
+    <p>データは2026年12月7日時点のものです。開業の予定や所要時間は変わることがあります。出かける前に、各国の鉄道会社の公式サイトで最新の情報を確かめてください。</p>
+    <h2>データ</h2>
+    <ul>
+      <li>高速線：英語版Wikipedia「List of high-speed railway lines」（2026年11月版）、ドイツ語版Wikipediaの各路線の記事、報道（シュトゥットガルト21の延期、ブレシア＝ヴェローナ高速線、ラシュタット・トンネル、レール・バルティカ）</li>
+      <li>列車：Wikipedia日本語版・英語版の各記事、英語版「List of high-speed trains」、報道（TGV Mの営業開始など）</li>
+      <li>駅の位置：<a href="https://github.com/trainline-eu/stations">Trainline の駅データ</a>（ODbLライセンス）。ベオグラード中央駅だけ手で入力</li>
+      <li>予約の受付開始：<a href="https://www.seat61.com/european-train-booking-horizons.htm">The Man in Seat 61「European train booking horizons」</a></li>
+      <li>地図の線：主な経由地を結んだおおよその形です。正確な線路の形は「くわしい鉄道地図」で見られます。</li>
+    </ul>
+    <h2>地図と画像</h2>
+    <ul>
+      <li>白地図：Natural Earth（world-atlas）</li>
+      <li>国旗：flag-icons（MITライセンス）</li>
+      <li>くわしい鉄道地図：地図データ © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>の貢献者、鉄道の表示 <a href="https://www.openrailwaymap.org/">OpenRailwayMap</a>（CC-BY-SA 2.0）、表示のしくみ <a href="https://leafletjs.com/">Leaflet</a></li>
+    </ul>
+    <h2>まだ確かめていないこと</h2>
+    <ul>
+      <li>48区間のうち、所要時間を時刻表や発表で確かめたのは3区間です。ほかは目安です。</li>
+      <li>列車の車内の飲食など、「要確認」と書いた項目。</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.dbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+#lmap{height:calc(100svh - var(--hd) - 120px);min-height:420px;border:1px solid var(--line);border-radius:14px;background:var(--sea)}
+#lnote{margin:8px 0 0;font-size:14px}
+</style>
+<section id="v-detail" class="view">
+  <div class="vh"><h1>くわしい鉄道地図</h1><a href="#map">← 白地図にもどる</a></div>
+  <div class="dbar">
+    <div class="chips" id="orm">
+      <button class="ch" data-st="standard" aria-pressed="true">線路と駅</button>
+      <button class="ch t-only" data-st="maxspeed" aria-pressed="false">最高速度</button>
+      <button class="ch t-only" data-st="electrification" aria-pressed="false">電化方式</button>
+      <button class="ch t-only" data-st="gauge" aria-pressed="false">軌間</button>
+      <button class="ch t-only" data-st="signals" aria-pressed="false">信号</button>
+    </div>
+  </div>
+  <div id="lmap"></div>
+  <p id="lnote" class="muted">OpenStreetMapをもとにOpenRailwayMapが描いた地図です。拡大すると、駅の中の線路まで見られます。</p>
+</section>
+</main>
+
+<style>
+#sheet{position:fixed;z-index:80;display:none;overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);padding:18px 20px 26px;box-shadow:0 6px 30px rgba(0,0,0,.22)}
+#sheet.on{display:block}
+@media(min-width:861px){#sheet{top:calc(var(--hd) + 10px);bottom:10px;right:12px;width:420px;border-radius:14px}
+ body[data-view=map] #sheet{right:auto;left:max(12px,calc((100vw - 1400px)/2 + 12px));width:382px}}
+@media(max-width:860px){#sheet{left:0;right:0;bottom:0;max-height:52svh;border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.25);padding-bottom:calc(26px + env(safe-area-inset-bottom))}}
+#sheet .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px}
+#sheet h2{margin:0 50px 2px 0;font-size:24px}#sheet .lo{margin:0 0 10px;color:var(--muted);font-size:14px}
+#sheet h3{font-size:16px;margin:16px 0 6px}
+.big{font-family:var(--serif);font-size:clamp(34px,6vw,46px);font-weight:700;line-height:1.05;margin:6px 0 2px}
+dl.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 12px;margin:8px 0;font-size:15px}dl.kv dt{color:var(--muted)}dl.kv dd{margin:0}
+@media(max-width:480px){dl.kv{grid-template-columns:minmax(0,1fr)}dl.kv dd{margin-bottom:6px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links a,.links button,.tchip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;font-size:14px;text-decoration:none;color:var(--ink);min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.links a:hover,.links button:hover,.tchip:hover{border-color:var(--ink2)}
+.note{border-left:4px solid var(--v250);background:var(--paper);padding:8px 12px;font-size:14px;margin:10px 0;border-radius:0}
+.ok{color:#2f7d4f;font-weight:700}
+</style>
+<div id="sheet" role="dialog" aria-labelledby="sh-t"><button class="x" aria-label="閉じる">✕</button><div id="sin"></div></div>
+
+<script src="data/map.js"></script>
+<script src="data/rail.js"></script>
+<script>
+{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=window.MAP,R=window.RAIL,NS='http://www.w3.org/2000/svg';
+const FL=new Set(['gb','fr','de','it','es','at','ch','se','fi','pl','cz','pt','gr','rs','be','nl','dk','no','hu','sk','lu','ee','lv','lt']);
+const flag=c=>FL.has(c)?`<img class="flag" src="flags/${c}.svg" alt="">`:'';
+const ST={},LN={},TR={},SC={};R.stations.forEach(s=>ST[s.id]=s);R.lines.forEach(l=>LN[l.id]=l);R.trains.forEach(t=>TR[t.id]=t);R.sections.forEach(s=>SC[s.id]=s);
+const OPEN=l=>l.cat==='高速新線'||l.cat==='改良線'||l.cat==='一部開業';
+const BANDJ={v300:'300km/h以上',v250:'250〜299km/h',v200:'200〜249km/h',v160:'200km/h未満'};
+const gmap=(la,lo)=>`https://www.google.com/maps/search/?api=1&query=${la}%2C${lo}`;
+const gpano=(la,lo)=>`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${la}%2C${lo}`;
+const groute=(a,b)=>`https://www.google.com/maps/dir/?api=1&origin=${a.lat}%2C${a.lon}&destination=${b.lat}%2C${b.lon}&travelmode=transit`;
+const ext=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
+
+/* ---- mode ---- */
+let mode='guide';
+function setMode(m,save){mode=m==='tekken'?'tekken':'guide';document.body.dataset.mode=mode;
+  $('#m-guide').setAttribute('aria-pressed',mode==='guide');$('#m-tekken').setAttribute('aria-pressed',mode==='tekken');
+  $$('.mcard').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  if(save){try{localStorage.setItem('eurorail-mode',mode)}catch(e){}}
+  F.fut=mode==='tekken';$('#f-fut').setAttribute('aria-pressed',F.fut);if(mode==='guide')F.year=2026;$('#yr').value=F.year;
+  ptab=mode==='tekken'?'line':'sec';wtab=mode==='tekken'?'tech':'travel';
+  if(mapReady){filterLines();renderPanel();}renderTrains();renderWords();if(cur)reopen();}
+$('#m-guide').onclick=()=>setMode('guide',1);$('#m-tekken').onclick=()=>setMode('tekken',1);
+$$('.mcard').forEach(b=>b.onclick=()=>{setMode(b.dataset.mode,1);location.hash='#map';});
+
+/* ---- views ---- */
+const VIEWS=['top','map','trains','words','sources','detail'];
+function show(){const v=(location.hash||'#top').slice(1);const name=VIEWS.includes(v)?v:'top';
+  document.body.dataset.view=name;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+name));$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+name));
+  if(name==='top')heroLabels();if(name==='map')initMap();if(name==='detail')initDetail();}
+window.addEventListener('hashchange',()=>{if(cur)closeSheet();show();window.scrollTo(0,0);});
+
+/* ---- static hero map ---- */
+function drawStatic(svg){const vb=[300,168,468,480];svg.setAttribute('viewBox',vb.join(' '));svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  let h=`<rect x="${vb[0]-400}" y="${vb[1]-400}" width="${vb[2]+800}" height="${vb[3]+800}" fill="var(--sea)"/>`+M.land.map(l=>`<path d="${l.d}" fill="${l.s?'var(--land)':'var(--out)'}" stroke="var(--line)" stroke-width=".4"/>`).join('');
+  for(const l of R.lines){if(!OPEN(l))continue;for(const g of l.geo){h+=`<polyline points="${g.join(' ')}" fill="none" stroke="var(--${l.b})" stroke-width="${l.cat==='改良線'?1.1:2}" stroke-linecap="round" stroke-linejoin="round"/>`;}}
+  for(const s of R.stations)if(s.m)h+=`<circle cx="${s.x}" cy="${s.y}" r="1.5" fill="var(--ink)"/>`;
+  const lab=['par_lyon','lon_stp','mad_ato','roma','ber','wien','milano','bcn','fra','stockholm'];
+  for(const id of lab){const s=ST[id];h+=`<text class="hl" x="${s.x+3}" y="${s.y-2.5}" font-size="9" fill="var(--ink)" style="paint-order:stroke;stroke:var(--land);font-family:var(--sans)">${esc(s.city)}</text>`;}
+  svg.innerHTML=h;}
+function heroLabels(){const g=$('#hsvg'),w=g.clientWidth,h=g.clientHeight;if(!w)return;const k=Math.min(w/468,h/480),fs=12/k;
+  for(const e of g.querySelectorAll('.hl')){e.setAttribute('font-size',fs.toFixed(2));e.style.strokeWidth=(3/k).toFixed(2)+'px';}}
+drawStatic($('#hsvg'));addEventListener('resize',heroLabels);
+
+/* ---- map ---- */
+const F={fut:false,up:true,year:2026,q:''};let mapReady=false,ptab='sec',sel=null;
+const svg=$('#svg'),wld=$('#wld');const [VX,VY,VW,VH]=M.vb;
+let s=1,tx=0,ty=0;
+function initMap(){if(mapReady){requestAnimationFrame(apply);return;}mapReady=true;
+  svg.setAttribute('viewBox',M.vb.join(' '));const sea=$('#sea');sea.setAttribute('x',VX-2000);sea.setAttribute('y',VY-2000);sea.setAttribute('width',VW+4000);sea.setAttribute('height',VH+4000);
+  $('#land').innerHTML=M.land.map(l=>`<path d="${l.d}" class="${l.s?'in':''}"></path>`).join('');
+  let a='',b='';for(const l of R.lines){const c=(OPEN(l)?(l.cat==='改良線'?'up':'ln'):(l.cat==='計画中'?'pln':'fut'))+' '+l.b;
+    for(const g of l.geo){a+=`<polyline data-l="${l.id}" class="${c}" points="${g.join(' ')}"></polyline>`;b+=`<polyline data-l="${l.id}" points="${g.join(' ')}"></polyline>`;}}
+  $('#lns').innerHTML=a;$('#hit').innerHTML=b;
+  $('#sts').innerHTML=R.stations.map(s=>`<circle data-s="${s.id}" class="${s.m?'m':''}" cx="${s.x}" cy="${s.y}"></circle>`).join('')+R.stations.map(s=>`<circle data-s="${s.id}" class="h" cx="${s.x}" cy="${s.y}"></circle>`).join('');
+  filterLines();renderPanel();fitAll();}
+function unit(){const w=svg.clientWidth||800,h=svg.clientHeight||600;return Math.max(VW/w,VH/h);}
+function apply(){wld.setAttribute('transform',`translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${s.toFixed(4)})`);const u=unit()/s;
+  for(const c of $$('#sts circle'))c.setAttribute('r',(c.classList.contains('h')?11:(c.classList.contains('m')?3.6:2.8))*u);
+  labels(u);}
+function labels(u){const fs=12.5*u,out=[],boxes=[];const show=s>=1.9;
+  const cand=R.stations.filter(x=>x.m||show||x.id===sel?.st);const seen=new Set();
+  cand.sort((a,b)=>(b.id===sel?.st)-(a.id===sel?.st)||b.m-a.m);
+  for(const x of cand){const name=(x.id===sel?.st)?x.ja.replace(/駅$/,''):x.city.replace(/（.*）/,'');if(x.id!==sel?.st&&seen.has(name))continue;
+    const w=name.length*fs*1.02,h=fs*1.25,lx=x.x+5*u,ly=x.y-4*u;const bx=[lx,ly-h,lx+w,ly];
+    if(boxes.some(b=>!(bx[2]<b[0]||bx[0]>b[2]||bx[3]<b[1]||bx[1]>b[3])))continue;boxes.push(bx);seen.add(name);
+    out.push(`<text x="${lx}" y="${ly}" font-size="${fs}" stroke-width="${3.5*u}"${x.m?' font-weight="700"':''}>${esc(name)}</text>`);}
+  $('#lbl').innerHTML=out.join('');}
+function avail(){const r=svg.getBoundingClientRect();if(!r.width)return null;let L=r.left,T=Math.max(r.top,$('#hd').getBoundingClientRect().bottom),Rt=r.right,B=Math.min(r.bottom,innerHeight);
+  if(sh.classList.contains('on')){const q=sh.getBoundingClientRect();if(q.top>T+60&&q.left<Rt&&q.right>L)B=Math.min(B,q.top);else if(q.left>L+60&&q.top<B)Rt=Math.min(Rt,q.left);}
+  if(B-T<80||Rt-L<80)return null;const a=toSvg(L+8,T+8),b=toSvg(Rt-8,B-8);return [a.x,a.y,b.x,b.y];}
+function fit(bx){const [x0,y0,x1,y1]=bx,w=Math.max(x1-x0,30),h=Math.max(y1-y0,30);const A=avail()||[VX,VY,VX+VW,VY+VH];
+  s=Math.max(.8,Math.min(16,Math.min((A[2]-A[0])/w,(A[3]-A[1])/h)));tx=(A[0]+A[2])/2-(x0+x1)/2*s;ty=(A[1]+A[3])/2-(y0+y1)/2*s;apply();}
+function mapIntoView(){if(innerWidth>860)return;const r=$('#mmap').getBoundingClientRect(),hb=$('#hd').getBoundingClientRect().bottom;if(Math.abs(r.top-hb-6)>4)window.scrollBy(0,r.top-hb-6);}
+function fitPts(xs,ys,pad){fit([Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)+pad,Math.max(...ys)+pad]);}
+function fitAll(){const xs=[],ys=[];R.lines.forEach(l=>{if(!OPEN(l))return;l.geo.forEach(g=>{for(let i=0;i<g.length;i+=2){xs.push(g[i]);ys.push(g[i+1]);}})});fitPts(xs,ys,10);}
+function zoomAt(px,py,f){const ns=Math.max(.8,Math.min(16,s*f));tx=px-(px-tx)*ns/s;ty=py-(py-ty)*ns/s;s=ns;apply();}
+function toSvg(cx,cy){const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(cx,cy).matrixTransform(m.inverse());return{x:p.x,y:p.y};}
+function hitAt(cx,cy){const e=document.elementFromPoint(cx,cy);if(!e)return null;if(e.dataset.s)return{s:e.dataset.s};if(e.dataset.l)return{l:e.dataset.l};return null;}
+const ptrs=new Map();let moved=0,last=null;
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1)moved=0;last=null;});
+svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)){if(e.pointerType==='mouse')tip(hitAt(e.clientX,e.clientY),e);return;}
+  const p0=ptrs.get(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved+=Math.abs(e.clientX-p0.x)+Math.abs(e.clientY-p0.y);
+  if(ptrs.size===1){const a=toSvg(p0.x,p0.y),b=toSvg(e.clientX,e.clientY);tx+=b.x-a.x;ty+=b.y-a.y;wld.setAttribute('transform',`translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${s.toFixed(4)})`);}
+  else if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y);const c=toSvg((p1.x+p2.x)/2,(p1.y+p2.y)/2);if(last)zoomAt(c.x,c.y,d/last);last=d;}});
+const up=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);last=null;if(was===1){apply();if(moved<8){const h=hitAt(e.clientX,e.clientY);if(h?.s)openStation(h.s);else if(h?.l)openLine(h.l);else if(sh.classList.contains('on'))closeSheet();}}};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);last=null;});
+svg.addEventListener('pointerleave',()=>tip(null));
+svg.addEventListener('wheel',e=>{e.preventDefault();const p=toSvg(e.clientX,e.clientY);zoomAt(p.x,p.y,Math.exp(-e.deltaY*.0015));},{passive:false});
+$$('.mapbtns button').forEach(b=>b.onclick=()=>{const z=+b.dataset.z;if(!z){fitAll();return;}zoomAt(VX+VW/2,VY+VH/2,z);});
+window.addEventListener('resize',()=>{if(mapReady)apply();});
+function tip(h,e){const t=$('#tip');if(!h){t.style.display='none';svg.style.cursor='';return;}const r=$('#mmap').getBoundingClientRect();
+  t.textContent=h.s?ST[h.s].ja:LN[h.l].ja+'（'+LN[h.l].v+'km/h）';t.style.display='block';t.style.left=Math.min(e.clientX-r.left+12,r.width-270)+'px';t.style.top=(e.clientY-r.top+14)+'px';svg.style.cursor='pointer';}
+function vis(l){if(OPEN(l)){if(l.cat==='改良線'&&!F.up)return false;return (l.y0||0)<=F.year;}if(!F.fut||F.year<2026)return false;if(F.year===2026)return true;return l.yf!=null?l.yf<=F.year:F.year===2040;}
+function filterLines(){for(const p of $$('#lns polyline,#hit polyline'))p.style.display=vis(LN[p.dataset.l])?'':'none';
+  $('#yrv').textContent=F.year;const ms=MS.filter(m=>m[0]<=F.year).pop();$('#yrcap').textContent=ms?ms[1]:'';}
+const MS=[[1976,'1976年：イギリスで、ディーゼルの高速列車が201km/hで走り始める'],[1977,'1977年：イタリアで、ローマ〜フィレンツェの高速新線（ディレッティッシマ）が一部開業'],[1981,'1981年：フランスでTGVが走り始める（パリ〜リヨン）'],[1991,'1991年：ドイツでICEが走り始める'],[1992,'1992年：スペインでAVEが走り始める（マドリード〜セビリア）'],[1994,'1994年：英仏海峡トンネルが開通し、ユーロスターが走り始める'],[2007,'2007年：LGV東ヨーロッパ線が開業。TGVが時速574.8kmの世界記録'],[2009,'2009年：オランダとベルギーの高速線が開業し、イタリアの南北の高速線がつながる'],[2016,'2016年：世界最長の鉄道トンネル、ゴッタルド・ベーストンネルが開通'],[2022,'2022年：ヴェンドリンゲン〜ウルム高速線が開業'],[2025,'2025年：オーストリアのコーラルム線が開業'],[2026,'2026年：いま。12月13日にラシュタット・トンネルが開通する予定'],[2027,'2027年〜：ここから先は予定。点線は建設中、細かい点線は計画中'],[2040,'2040年：EUが高速鉄道網の完成を目指す年']];
+$('#yr').addEventListener('input',e=>{F.year=+e.target.value;if(F.year>2026&&!F.fut){F.fut=true;$('#f-fut').setAttribute('aria-pressed','true');}filterLines();renderPanel();});
+$('#f-fut').onclick=()=>{F.fut=!F.fut;$('#f-fut').setAttribute('aria-pressed',F.fut);filterLines();renderPanel();};
+$('#f-up').onclick=()=>{F.up=!F.up;$('#f-up').setAttribute('aria-pressed',F.up);filterLines();renderPanel();};
+$('#mq').addEventListener('input',e=>{F.q=e.target.value.trim();renderPanel();});
+$$('#v-map .tabs button').forEach(b=>b.onclick=()=>{ptab=b.dataset.p;renderPanel();});
+const COORD=['イギリス','フランス','ベルギー','オランダ','ルクセンブルク','ドイツ','スイス','オーストリア','イタリア','スペイン','ポルトガル','デンマーク','スウェーデン','ノルウェー','フィンランド','ポーランド','チェコ','スロバキア','ハンガリー','セルビア','ギリシャ'];
+const ccOf={};R.stations.forEach(s=>ccOf[s.co]=s.cc);ccOf['エストニア']='ee';
+function match(t){if(!F.q)return true;return t.toLowerCase().includes(F.q.toLowerCase());}
+function renderPanel(){$$('#v-map .tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===ptab));let h='';
+  if(ptab==='sec'){const g={};for(const x of R.sections){const a=ST[x.a],b=ST[x.b];if(!match(a.city+b.city+a.ja+b.ja+x.tr))continue;(g[a.co]=g[a.co]||[]).push(x);}
+    for(const co of COORD)if(g[co]){h+=`<div class="grp">${flag(ccOf[co])}${esc(co)}から</div>`+g[co].map(x=>{const a=ST[x.a],b=ST[x.b];return `<button class="it${sel?.sec===x.id?' act':''}" data-sec="${x.id}"><b>${esc(a.city)}〜${esc(b.city)}</b><span class="r">${esc(x.t)}</span><span class="s">${esc(x.tr)}${x.ok?'':'（目安）'}</span></button>`;}).join('');}}
+  else if(ptab==='line'){const g={};for(const l of R.lines){if(!vis(l))continue;if(!match(l.ja+l.lo+l.sec+l.co))continue;const co=l.co.split('・')[0];(g[co]=g[co]||[]).push(l);}
+    for(const co of [...COORD,'エストニア'])if(g[co]){h+=`<div class="grp">${flag(ccOf[co])}${esc(co)}</div>`+g[co].sort((a,b)=>(a.y0||a.yf||9999)-(b.y0||b.yf||9999)).map(l=>`<button class="it${sel?.l===l.id?' act':''}" data-line="${l.id}"><b><span class="sw" style="background:var(--${l.b})"></span>${esc(l.ja)}</b><span class="r">${l.v}km/h</span><span class="s">${esc(l.cat)} ・ ${esc(l.open)}</span></button>`).join('');}}
+  else{const g={};for(const x of R.stations){if(!match(x.ja+x.lo+x.city+x.tr))continue;(g[x.co]=g[x.co]||[]).push(x);}
+    for(const co of COORD)if(g[co]){h+=`<div class="grp">${flag(ccOf[co])}${esc(co)}</div>`+g[co].map(x=>`<button class="it${sel?.st===x.id?' act':''}" data-sta="${x.id}"><b>${esc(x.ja)}</b><span class="r"></span><span class="s">${esc(x.tr)}</span></button>`).join('');}}
+  $('#plist').innerHTML=h||'<p class="muted">見つかりませんでした。別のことばで探してみてください。</p>';}
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;if(b.dataset.sec)openSection(b.dataset.sec);else if(b.dataset.line)openLine(b.dataset.line);else if(b.dataset.sta)openStation(b.dataset.sta);});
+function highlight(ids,stIds){const lns=$('#lns');lns.classList.toggle('dim',!!(ids&&ids.length));let h='';const xs=[],ys=[];
+  for(const id of ids||[]){const l=LN[id];for(const g of l.geo){h+=`<polyline class="ring" points="${g.join(' ')}"></polyline><polyline class="${l.b}" points="${g.join(' ')}"></polyline>`;for(let i=0;i<g.length;i+=2){xs.push(g[i]);ys.push(g[i+1]);}}}
+  $('#hl').innerHTML=h;$$('#sts circle').forEach(c=>c.classList.toggle('sel',!c.classList.contains('h')&&(stIds||[]).includes(c.dataset.s)));
+  for(const id of stIds||[]){xs.push(ST[id].x);ys.push(ST[id].y);}return [xs,ys];}
+function clearHL(){sel=null;if(mapReady){highlight([],[]);apply();renderPanel();}}
+
+/* ---- sheet ---- */
+let cur=null;const sh=$('#sheet');
+function openSheet(html,c){$('#sin').innerHTML=html;cur=c;sh.classList.add('on');sh.scrollTop=0;$('#sheet .x').focus({preventScroll:true});}
+function closeSheet(){sh.classList.remove('on');cur=null;if(sel)clearHL();}
+$('#sheet .x').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sh.classList.contains('on'))closeSheet();});
+function reopen(){const c=cur;if(!c)return;if(c[0]==='s')openStation(c[1],1);else if(c[0]==='l')openLine(c[1],1);else if(c[0]==='c')openSection(c[1],1);else if(c[0]==='t')openTrain(c[1]);}
+$('#sin').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const [k,id]=b.dataset.go.split(':');
+  if(k==='t')openTrain(id);else{if(location.hash!=='#map'){location.hash='#map';}setTimeout(()=>{if(k==='c')openSection(id);else if(k==='s')openStation(id);else if(k==='l')openLine(id);},60);}});
+const tchips=ids=>ids.map(id=>`<button class="tchip" data-go="t:${id}">${esc(TR[id].ja)}</button>`).join('');
+function onMap(){return mapReady&&document.body.dataset.view==='map';}
+function focusMap(ids,stIds,extra,pad){if(!onMap())return;mapIntoView();const [xs,ys]=highlight(ids,stIds);if(extra){xs.push(...extra[0]);ys.push(...extra[1]);}fitPts(xs,ys,pad);renderPanel();}
+function openStation(id,keep){const x=ST[id];sel={st:id};
+  const secs=R.sections.filter(c=>c.a===id||c.b===id);
+  let h=`<h2 id="sh-t">${esc(x.ja)}</h2><p class="lo">${flag(x.cc)} ${esc(x.lo)} ・ ${esc(x.city)} ・ ${esc(x.co)}</p>`;
+  h+=`<h3>主な列車</h3><p style="margin:0">${esc(x.tr)}</p>`+(x.tl.length?`<div class="links">${tchips(x.tl)}</div>`:'');
+  if(secs.length)h+=`<h3>この駅から（主な区間）</h3><div class="links">${secs.map(c=>{const o=ST[c.a===id?c.b:c.a];return `<button data-go="c:${c.id}">${esc(o.city)}まで ${esc(c.t)}</button>`;}).join('')}</div>`;
+  h+=`<h3>地図</h3><div class="links">${ext(gmap(x.lat,x.lon),'Googleマップで見る')}${ext(gpano(x.lat,x.lon),'ストリートビューで見る')}</div>`;
+  h+=`<p class="small muted t-only">緯度 ${x.lat}、経度 ${x.lon}（Trainlineの駅データ）</p>`;
+  openSheet(h,['s',id]);if(!keep)focusMap([],[id],null,25);}
+function openSection(id,keep){const c=SC[id],a=ST[c.a],b=ST[c.b];sel={sec:id};
+  let h=`<h2 id="sh-t">${esc(a.city)}〜${esc(b.city)}</h2><p class="lo">${esc(a.ja)} → ${esc(b.ja)}</p>`;
+  h+=`<p class="big">${esc(c.t)}</p><p class="small ${c.ok?'ok':'muted'}" style="margin:0">${c.ok?'時刻表や発表で確かめた時間':'いちばん速い列車の目安（公式の時刻表でまだ確かめていません）'}</p>`;
+  h+=`<dl class="kv"><dt>本数の目安</dt><dd>${esc(c.f)}</dd><dt>主な列車</dt><dd>${esc(c.tr)}</dd><dt>予約の受付開始</dt><dd>${esc(c.bk)}</dd><dt>通る線</dt><dd>${c.via.length?c.via.map(v=>`<a href="#map" data-go="l:${v}">${esc(LN[v].ja)}</a>`).join('、'):esc(c.vt)}</dd></dl>`;
+  if(c.tl.length)h+=`<div class="links">${tchips(c.tl)}</div>`;
+  if(c.memo)h+=`<p class="note">${esc(c.memo)}</p>`;
+  h+=`<p class="g-only small muted">予約の受付開始より前に探すと、列車が「ない」ように見えることがあります。安い切符の多くは、予約した列車にしか乗れません。</p>`;
+  h+=`<div class="links">${ext(groute(a,b),'Googleマップで経路を調べる')}${ext('https://int.bahn.de/en','時刻を調べる（ドイツ鉄道のヨーロッパの時刻表）')}</div>`;
+  openSheet(h,['c',id]);if(!keep)focusMap(c.via,[c.a,c.b],[[a.x,b.x],[a.y,b.y]],20);}
+function openLine(id,keep){const l=LN[id];sel={l:id};
+  let h=`<h2 id="sh-t">${esc(l.ja)}</h2><p class="lo">${l.cc.map(flag).join(' ')} ${esc(l.lo)} ・ ${esc(l.co)}</p>`;
+  h+=`<p class="big" style="color:var(--${l.b})">${l.v}<span style="font-size:18px"> km/h</span></p><p class="small muted" style="margin:0">最高速度（${esc(BANDJ[l.b])}）</p>`;
+  h+=`<dl class="kv"><dt>区間</dt><dd>${esc(l.sec)}</dd><dt>分類</dt><dd>${esc(l.cat)}</dd><dt>開業</dt><dd>${esc(l.open)}</dd><dt class="t-only">長さ</dt><dd class="t-only">${esc(l.len||'—')}${l.len?' km':''}</dd></dl>`;
+  if(l.memo)h+=`<p class="note">${esc(l.memo)}</p>`;
+  const secs=R.sections.filter(c=>c.via.includes(id));if(secs.length)h+=`<h3>この線を通る主な区間</h3><div class="links">${secs.map(c=>`<button data-go="c:${c.id}">${esc(ST[c.a].city)}〜${esc(ST[c.b].city)}</button>`).join('')}</div>`;
+  if(l.wiki)h+=`<div class="links">${ext(l.wiki,/ja\.wiki/.test(l.wiki)?'Wikipedia（日本語）':'Wikipedia（英語）')}</div>`;
+  h+=`<p class="small muted">地図の線は主な経由地を結んだおおよその形です。</p>`;
+  openSheet(h,['l',id]);if(!keep)focusMap([id],[],null,25);}
+
+/* ---- trains ---- */
+const TS={q:'',sort:'v',cc:''};
+const tcc=[...new Set(R.trains.flatMap(t=>t.cc))];
+function renderTrains(){$('#tcc').innerHTML=`<button class="ch" data-cc="" aria-pressed="${!TS.cc}">すべて</button>`+tcc.map(c=>`<button class="ch" data-cc="${c}" aria-pressed="${TS.cc===c}">${flag(c)}${esc(Object.keys(ccOf).find(k=>ccOf[k]===c)||c)}</button>`).join('');
+  let a=R.trains.filter(t=>(!TS.cc||t.cc.includes(TS.cc))&&(!TS.q||(t.ja+t.ty+t.co+t.op).toLowerCase().includes(TS.q.toLowerCase())));
+  a.sort(TS.sort==='v'?(x,y)=>y.v-x.v||(y.y0||0)-(x.y0||0):TS.sort==='y'?(x,y)=>(y.y0||0)-(x.y0||0):(x,y)=>x.co.localeCompare(y.co,'ja')||y.v-x.v);
+  $('#tgrid').innerHTML=a.map(t=>`<button class="tc" data-t="${t.id}"><div class="plate b-${t.v>=300?'v300':t.v>=250?'v250':t.v>=200?'v200':'v160'}"><span class="n">${t.v}</span><span class="u">km/h</span></div><div class="tb"><span class="tn">${esc(t.ja)}</span><span class="tm">${t.cc.map(flag).join(' ')} ${esc(t.co)} ・ ${t.y0||''}年〜</span><span class="tm g-only">予約：${esc(t.rs)}</span><span class="tm t-only">${esc(t.ty)}</span></div></button>`).join('')||'<p class="muted">見つかりませんでした。</p>';
+  const all=[...R.trains.map(t=>({ja:t.ja,v:t.v,id:t.id})),...R.ref.map(r=>({ja:r.ja,v:r.v,ref:1}))].sort((x,y)=>y.v-x.v);
+  $('#spd').innerHTML=all.map(x=>`<button class="srow${x.ref?' ref':''}"${x.id?` data-t="${x.id}"`:' disabled'}><span>${esc(x.ja)}</span><span class="bar" style="width:${(x.v/330*100).toFixed(1)}%;background:var(--${x.v>=300?'v300':x.v>=250?'v250':x.v>=200?'v200':'v160'})"></span><span class="v">${x.v}km/h</span></button>`).join('');}
+$('#tq').addEventListener('input',e=>{TS.q=e.target.value.trim();renderTrains();});
+$('#tsort').addEventListener('change',e=>{TS.sort=e.target.value;renderTrains();});
+$('#tcc').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;TS.cc=b.dataset.cc;renderTrains();});
+$('#v-trains').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)openTrain(b.dataset.t);});
+function openTrain(id){const t=TR[id];const secs=R.sections.filter(c=>c.tl.includes(id));
+  let h=`<h2 id="sh-t">${esc(t.ja)}</h2><p class="lo">${t.cc.map(flag).join(' ')} ${esc(t.co)} ・ ${esc(t.op)}</p>`;
+  h+=`<p class="big" style="color:var(--${t.v>=300?'v300':t.v>=250?'v250':t.v>=200?'v200':'v160'})">${t.v}<span style="font-size:18px"> km/h</span></p><p class="small muted" style="margin:0">最高営業速度</p>`;
+  h+=`<dl class="kv"><dt>主な区間</dt><dd>${esc(t.rt)}</dd><dt>予約</dt><dd>${esc(t.rs)}</dd><dt>車内の飲食</dt><dd>${esc(t.food)}</dd><dt>営業開始</dt><dd>${esc(t.y)}</dd>`+
+   `<dt class="t-only">車両・形式</dt><dd class="t-only">${esc(t.ty)}</dd><dt class="t-only">車両のしくみ</dt><dd class="t-only">${esc(t.mech)}</dd><dt class="t-only">電化方式</dt><dd class="t-only">${esc(t.el)}</dd><dt class="t-only">メーカー</dt><dd class="t-only">${esc(t.mk)}</dd></dl>`;
+  if(t.memo)h+=`<p class="note">${esc(t.memo)}</p>`;
+  if(secs.length)h+=`<h3>この列車が走る主な区間</h3><div class="links">${secs.map(c=>`<button data-go="c:${c.id}">${esc(ST[c.a].city)}〜${esc(ST[c.b].city)} ${esc(c.t)}</button>`).join('')}</div>`;
+  h+=`<div class="links">${t.wiki?ext(t.wiki,/ja\.wiki/.test(t.wiki)?'Wikipedia（日本語）':'Wikipedia（英語）'):''}</div><p class="small muted">写真は準備中です。「要確認」の項目は、作るときに公式資料で確かめます。</p>`;
+  openSheet(h,['t',id]);}
+
+/* ---- words ---- */
+let wtab='travel',wq='';
+const WCOL={travel:[['日本語','w'],['場面',''],['英語',''],['ドイツ語',''],['フランス語',''],['イタリア語',''],['スペイン語',''],['説明','n']],cats:[['国',''],['表示','w'],['正式な名前',''],['おおよそ日本で言えば',''],['予約',''],['説明','n'],['Wikipedia','']],tech:[['用語','w'],['分野',''],['説明','n'],['英語',''],['現地での言い方の例',''],['Wikipedia','']]};
+const WORD={travel:R.travel.map(r=>[r[0],r[1],r[3],r[4],r[5],r[6],r[7],r[2]]),cats:R.cats,tech:R.tech};
+function renderWords(){$$('#v-words .tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.w===wtab));const cols=WCOL[wtab];
+  const rows=WORD[wtab].filter(r=>!wq||r.join(' ').toLowerCase().includes(wq.toLowerCase()));
+  const cell=(v,i)=>{const c=cols[i];if(c[0]==='Wikipedia')return `<td data-l="${c[0]}">${v?ext(v,/ja\.wiki/.test(v)?'日本語':/de\.wiki/.test(v)?'ドイツ語':'英語'):''}</td>`;return `<td data-l="${c[0]}" class="${c[1]}">${esc(v)}</td>`;};
+  $('#wtab').innerHTML=`<table class="stack"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(cell).join('')}</tr>`).join('')}</tbody></table>`+(rows.length?'':'<p class="muted" style="padding:10px">見つかりませんでした。</p>');}
+$$('#v-words .tabs button').forEach(b=>b.onclick=()=>{wtab=b.dataset.w;renderWords();});
+$('#wq').addEventListener('input',e=>{wq=e.target.value.trim();renderWords();});
+
+/* ---- detail map (OpenRailwayMap) ---- */
+let lm=null,orm=null,tileErr=0,ormStyle='standard';
+function loadLeaflet(cb){if(window.L)return cb();const c=document.createElement('link');c.rel='stylesheet';c.href='vendor/leaflet.css';document.head.appendChild(c);
+  const sc=document.createElement('script');sc.src='vendor/leaflet.js';sc.onload=cb;sc.onerror=()=>{$('#lnote').textContent='地図を動かすプログラムを読み込めませんでした。';};document.head.appendChild(sc);}
+/* 白地図の座標を緯度経度にもどす（ランベルト正積方位図法、中心は北緯52度・東経10度） */
+function ll(x,y){const X=(x-569.79984362)/1006.91976779,Y=-(y-389.18041096)/1006.94204767,r=Math.hypot(X,Y);if(r<1e-9)return [52,10];
+  const c=2*Math.asin(r/2),p0=52*Math.PI/180,la=Math.asin(Math.cos(c)*Math.sin(p0)+Y*Math.sin(c)*Math.cos(p0)/r),lo=10*Math.PI/180+Math.atan2(X*Math.sin(c),r*Math.cos(p0)*Math.cos(c)-Y*Math.sin(p0)*Math.sin(c));
+  return [la*180/Math.PI,lo*180/Math.PI];}
+let want=null;
+function selBounds(){if(!sel)return null;if(sel.st){const x=ST[sel.st];return {c:[x.lat,x.lon],z:14};}
+  const pts=[];if(sel.sec){const c=SC[sel.sec];pts.push([ST[c.a].lat,ST[c.a].lon],[ST[c.b].lat,ST[c.b].lon]);}
+  if(sel.l){for(const g of LN[sel.l].geo)for(let i=0;i<g.length;i+=2)pts.push(ll(g[i],g[i+1]));}
+  return pts.length?{b:pts}:null;}
+function goWant(){if(!lm||!want)return;if(want.c)lm.setView(want.c,want.z);else lm.fitBounds(want.b,{padding:[30,30]});want=null;}
+function initDetail(){if(lm){setTimeout(()=>{lm.invalidateSize();goWant();},50);return;}
+  loadLeaflet(()=>{
+    lm=L.map('lmap',{zoomControl:true,attributionControl:true}).setView([49.5,9],5);goWant();
+    const base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,referrerPolicy:'strict-origin-when-cross-origin',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>の貢献者'}).addTo(lm);
+    base.on('tileerror',()=>{if(++tileErr===3)$('#lnote').textContent=/github\.io$/.test(location.hostname)?'地図の画像を読み込めませんでした。インターネットにつながっているか確かめて、ページを読み込み直してください。':'地図の画像を読み込めませんでした。この試作画面では外部の地図が表示されません。GitHub Pagesで公開した版では表示されます。';});
+    setOrm(ormStyle);
+    R.stations.forEach(s=>L.circleMarker([s.lat,s.lon],{radius:5,color:'#1f2226',weight:1.5,fillColor:'#fffdf9',fillOpacity:1}).bindTooltip(s.ja).addTo(lm));});}
+function setOrm(st){ormStyle=st;$$('#orm .ch').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===st));if(!lm)return;if(orm)lm.removeLayer(orm);
+  orm=L.tileLayer('https://tiles.openrailwaymap.org/'+st+'/{z}/{x}/{y}.png',{maxZoom:19,tileSize:256,referrerPolicy:'strict-origin-when-cross-origin',attribution:'鉄道の表示 <a href="https://www.openrailwaymap.org/">OpenRailwayMap</a>（<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC-BY-SA 2.0</a>）'}).addTo(lm);}
+$('#orm').addEventListener('click',e=>{const b=e.target.closest('.ch');if(b)setOrm(b.dataset.st);});
+$('#to-detail').onclick=()=>{want=selBounds();location.hash='#detail';};
+
+/* ---- start ---- */
+let m0=null;try{m0=new URLSearchParams(location.search).get('mode');}catch(e){}
+if(!m0){try{m0=localStorage.getItem('eurorail-mode');}catch(e){}}
+setMode(m0||'guide',0);show();
+}
+</script>
+</body>
+</html>
