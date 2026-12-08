@@ -1,0 +1,44 @@
+name: 線路の形を作る
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - data/geo_in.json
+      - tools/route_lines.py
+      - .github/workflows/geometry.yml
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "やり直す線のid（空白で区切る。空なら変わったものだけ）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: geometry
+  cancel-in-progress: false
+
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: OpenStreetMap の線路から経路を求める
+        run: python3 tools/route_lines.py ${{ github.event.inputs.only }}
+      - name: 結果をリポジトリに入れる
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/geo_out.json || true
+          if git diff --cached --quiet; then
+            echo "変わったところはありません"
+          else
+            git commit -m "線路の形を OpenStreetMap から作る"
+            git pull --rebase origin main
+            git push
+          fi
