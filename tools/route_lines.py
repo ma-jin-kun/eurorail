@@ -369,6 +369,36 @@ def runs_from_path(path, pos, is_conn):
 
 
 def route_part(wps, kind, v, is_conn):
+    """途中の駅（"s" の印）は必ず通るように、駅ごとに区切ってたどる"""
+    cut = [0] + [i for i in range(1, len(wps) - 1) if len(wps[i]) > 2 and wps[i][2] == "s"] + [len(wps) - 1]
+    if len(cut) == 2:
+        return route_piece(wps, kind, v, is_conn)
+    runs, info = [], {"st": "ok", "R": 0, "len": 0, "alen": 0, "fr": 0, "snap": []}
+    main_len = 0
+    for a, b in zip(cut, cut[1:]):
+        r = route_piece(wps[a:b + 1], kind, v, is_conn)
+        if r.get("st") != "ok":
+            r = dict(r)
+            r["piece"] = [a, b]
+            return r
+        for m, pts in r["runs"]:
+            if runs and runs[-1][0] == m:
+                runs[-1][1] += pts[1:]
+            else:
+                runs.append([m, pts])
+        info["R"] = max(info["R"], r["R"])
+        info["len"] += r["len"]
+        info["alen"] += r["alen"]
+        main_len += r["fr"] * r["len"]
+        info["snap"] += r["snap"]
+    info["fr"] = round(main_len / info["len"], 2) if info["len"] else 0
+    info["len"] = round(info["len"], 1)
+    info["alen"] = round(info["alen"], 1)
+    info["runs"] = runs
+    return info
+
+
+def route_piece(wps, kind, v, is_conn):
     pts = [(w[0], w[1]) for w in wps]
     alen = plen(pts)
     radii = (4000, 10000, 20000, 40000) if is_conn else (3000, 8000, 20000, 40000)
