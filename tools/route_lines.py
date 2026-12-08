@@ -375,12 +375,15 @@ def route_part(wps, kind, v, is_conn):
         return route_piece(wps, kind, v, is_conn)
     runs, info = [], {"st": "ok", "R": 0, "len": 0, "alen": 0, "fr": 0, "snap": []}
     main_len = 0
+    fails = []
     for a, b in zip(cut, cut[1:]):
         r = route_piece(wps[a:b + 1], kind, v, is_conn)
         if r.get("st") != "ok":
-            r = dict(r)
-            r["piece"] = [a, b]
-            return r
+            # この切れはしだけは、おおよその形（経由地点を結んだ線）にする
+            pts = [(w[0], w[1]) for w in wps[a:b + 1]]
+            fails.append([a, b, r.get("st")])
+            r = {"st": "ok", "R": 0, "len": plen(pts), "alen": plen(pts), "fr": 1.0, "snap": [],
+                 "runs": [[0 if is_conn else 1, [[round(p[0], 5), round(p[1], 5)] for p in pts]]]}
         for m, pts in r["runs"]:
             if runs and runs[-1][0] == m:
                 runs[-1][1] += pts[1:]
@@ -395,6 +398,10 @@ def route_part(wps, kind, v, is_conn):
     info["len"] = round(info["len"], 1)
     info["alen"] = round(info["alen"], 1)
     info["runs"] = runs
+    if fails:
+        info["approx_pieces"] = fails
+        if len(fails) * 2 >= len(cut) - 1:
+            return {"st": "mostly_approx", "fails": fails}
     return info
 
 
@@ -429,7 +436,8 @@ def route_piece(wps, kind, v, is_conn):
         main = sum(p[2] for p in path if p[3])
         fr = main / L if L else 0
         ok = L <= alen * 1.5 + 15
-        if kind in ("高速新線", "一部開業", "建設中") and not is_conn and fr < 0.4:
+        both_st = all(len(w) > 2 and w[2] == "s" for w in (wps[0], wps[-1]))
+        if kind in ("高速新線", "一部開業", "建設中") and not is_conn and fr < 0.4 and not both_st:
             ok = False
         info = {"st": "ok" if ok else "suspect", "R": R, "len": round(L, 1), "alen": round(alen, 1), "fr": round(fr, 2),
                 "snap": [round(e[1], 2) for e in ends]}
