@@ -427,7 +427,7 @@ def main():
         for it in inp["lines"] + inp["conns"]:
             if it["id"] in dump:
                 for k, wps in enumerate(it["parts"]):
-                    data = query([(w[0], w[1]) for w in wps], 8000)
+                    data = query([(w[0], w[1]) for w in wps], 20000)
                     (d / f"{it['id']}-{k}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
                     log("書き出し", it["id"], k, len(data["elements"]))
         return
