@@ -89,6 +89,8 @@ def weight(tags, kind, v):
     ms = maxspeed(tags)
     hs = tags.get("highspeed") == "yes"
     usage = tags.get("usage", "")
+    if kind in ("高速新線", "一部開業") and v < 200 and rw == "rail":
+        return 1.0, True  # 英仏海峡トンネルのように速度の低い線は、線路そのものをたどる
     if kind in ("高速新線", "一部開業"):
         thr = 200 if v >= 250 else 160 if v >= 200 else 100
         if rw == "rail" and (hs or ms >= thr):
@@ -271,7 +273,7 @@ def candidates(pos, adj, p, limit, prefer_main, station, tunnel_nodes):
             cost += 1  # 地下の別の路線（RER など）に吸い付かないように
         out.append((cost, d, n))
     out.sort()
-    return out[:400]
+    return out[:5000]
 
 
 def pick_ends(pos, adj, comp, ca, cb):
