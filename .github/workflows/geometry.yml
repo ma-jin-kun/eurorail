@@ -17,6 +17,10 @@ on:
         description: "調べるために周りの線路を書き出す線のid"
         required: false
         default: ""
+      ways:
+        description: "取り出したデータに入っているか調べる way の id"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -91,6 +95,15 @@ jobs:
           osmium merge osm/rail-*.osm.pbf -o osm/rail.osm.pbf
           osmium export osm/rail.osm.pbf -f geojsonseq --geometry-types=linestring,point -a id -o osm/rail.geojsonseq
           ls -lh osm/rail.geojsonseq
+      - name: way が入っているか調べる
+        if: ${{ github.event.inputs.ways != '' }}
+        run: |
+          for id in ${{ github.event.inputs.ways }}; do
+            echo "== w$id"
+            osmium getid osm/rail.osm.pbf w$id -f opl 2>&1 | head -c 400; echo
+            for f in osm/rail-*.osm.pbf; do osmium getid "$f" w$id -f opl 2>/dev/null | head -c 120 && echo " <- $f"; done
+            grep -m1 "\"@id\":$id[,}]" osm/rail.geojsonseq | head -c 300; echo
+          done
       - name: 経路を求める
         env:
           DUMP: ${{ github.event.inputs.dump }}
