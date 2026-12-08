@@ -127,8 +127,77 @@ def query(pts, R):
         dense = dense[:: math.ceil(len(dense) / 220)] + [dense[-1]]
     coords = ",".join(f"{p[0]:.5f},{p[1]:.5f}" for p in dense)
     q = (f'[out:json][timeout:240];way(around:{R},{coords})["railway"~"^(rail|construction|proposed)$"]'
-         f'[!"service"]["usage"!~"^(industrial|military|test|tourism)$"];out body geom;')
+         f'["service"!~"^(yard|siding)$"]["usage"!~"^(industrial|military|test|tourism)$"];out body geom;')
+    if LOCAL:
+        return query_local(pts, R)
     return overpass(q)
+
+
+# ---- 手元の OSM データ（tools/fetch_rail_osm.sh で作る）を使うとき ----
+LOCAL = None
+
+
+def load_local(path):
+    ways, grid, pts = [], {}, []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.lstrip("\x1e").strip()
+            if not line:
+                continue
+            ft = json.loads(line)
+            g, p = ft.get("geometry") or {}, ft.get("properties") or {}
+            if g.get("type") == "Point":
+                if p.get("railway") in ("station", "halt") and "subway" not in p and \
+                        p.get("station") not in ("subway", "light_rail", "monorail"):
+                    pts.append((g["coordinates"][1], g["coordinates"][0], p.get("name", "?")))
+                continue
+            if g.get("type") != "LineString" or p.get("railway") not in ("rail", "construction", "proposed"):
+                continue
+            if p.get("service") in ("yard", "siding") or p.get("usage") in ("industrial", "military", "test", "tourism"):
+                continue
+            coords = [(c[1], c[0]) for c in g["coordinates"]]
+            tags = {k: p[k] for k in ("railway", "highspeed", "maxspeed", "usage", "service", "name") if k in p}
+            i = len(ways)
+            ways.append((coords, tags))
+            for c in {(math.floor(la * 10), math.floor(lo * 10)) for la, lo in coords}:
+                grid.setdefault(c, []).append(i)
+    log(f"手元のデータ: 線路 {len(ways)} 本、駅 {len(pts)}")
+    return ways, grid, pts
+
+
+def query_local(pts, R):
+    ways, grid, _ = LOCAL
+    rk = R / 1000
+    dense = densify(pts, max(0.5, rk / 2))
+    cand = set()
+    for la, lo in dense:
+        mla = rk / 111.2 + 0.1
+        mlo = rk / (111.2 * max(0.2, math.cos(math.radians(la)))) + 0.1
+        for ci in range(math.floor((la - mla) * 10), math.floor((la + mla) * 10) + 1):
+            for cj in range(math.floor((lo - mlo) * 10), math.floor((lo + mlo) * 10) + 1):
+                cand.update(grid.get((ci, cj), ()))
+    dg = {}
+    for la, lo in dense:
+        x, y = lo * 111.2 * math.cos(math.radians(la)), la * 111.2
+        dg.setdefault((math.floor(x / rk), math.floor(y / rk)), []).append((x, y))
+
+    def near(la, lo):
+        x, y = lo * 111.2 * math.cos(math.radians(la)), la * 111.2
+        cx, cy = math.floor(x / rk), math.floor(y / rk)
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                for px, py in dg.get((cx + i, cy + j), ()):
+                    if (px - x) ** 2 + (py - y) ** 2 <= rk * rk:
+                        return True
+        return False
+
+    els = []
+    for i in cand:
+        coords, tags = ways[i]
+        if any(near(la, lo) for la, lo in coords):
+            els.append({"type": "way", "nodes": [(round(la, 7), round(lo, 7)) for la, lo in coords],
+                        "geometry": [{"lat": la, "lon": lo} for la, lo in coords], "tags": tags})
+    return {"elements": els}
 
 
 def build_graph(data, kind, v):
@@ -283,25 +352,32 @@ def route_part(wps, kind, v, is_conn):
             info["runs"] = runs_from_path(path, pos, is_conn)
             return info
         last = info
-        time.sleep(3)
+        if not LOCAL:
+            time.sleep(3)
     return last
 
 
 def main():
+    global LOCAL
+    args = sys.argv[1:]
+    if args[:1] == ["--local"]:
+        LOCAL = load_local(args[1])
+        args = args[2:]
     inp = json.loads(IN.read_text(encoding="utf-8"))
     out = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     out.setdefault("lines", {})
     out.setdefault("conns", {})
-    only = set(sys.argv[1:])
+    only = set(args)
     for kind_key, items in (("lines", inp["lines"]), ("conns", inp["conns"])):
         for it in items:
             iid = it["id"]
             if only and iid not in only:
                 continue
-            if not only and out[kind_key].get(iid, {}).get("src") == it:
-                continue  # 前と同じ入力ならやり直さない
+            prev = out[kind_key].get(iid, {})
+            if not only and prev.get("src") == it and all(x.get("st") in ("ok", "planned") for x in prev.get("parts", [])):
+                continue  # 前と同じ入力で、うまくいっていたらやり直さない
             kind = it.get("cat", "conn")
-            if kind == "計画中":
+            if kind == "計画中" and kind_key == "lines":
                 out[kind_key][iid] = {"src": it, "parts": [{"st": "planned"}]}
                 continue
             log(f"{kind_key} {iid} ({kind})")
@@ -312,16 +388,22 @@ def main():
                 except Exception as e:  # noqa: BLE001
                     parts.append({"st": "error", "msg": str(e)[:200]})
                 log("   ", {k: v for k, v in parts[-1].items() if k != "runs"})
-                time.sleep(3)
+                if not LOCAL:
+                    time.sleep(3)
             out[kind_key][iid] = {"src": it, "parts": parts}
             OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # 駅の位置の点検：近くの OSM の駅と比べる
     if not only and "stations" in inp:
         log("駅の点検")
+        if LOCAL:
+            els = [{"lat": a, "lon": b, "tags": {"name": n}} for a, b, n in LOCAL[2]]
+        else:
+            els = None
         q = "[out:json][timeout:240];(" + "".join(
             f'nwr(around:2500,{s[1]},{s[2]})[railway~"^(station|halt)$"][!subway][station!~"subway|light_rail|monorail"];'
             for s in inp["stations"]) + ");out center tags;"
-        els = overpass(q)["elements"]
+        if els is None:
+            els = overpass(q)["elements"]
         res = {}
         for s in inp["stations"]:
             near = []

@@ -6,6 +6,7 @@ on:
     paths:
       - data/geo_in.json
       - tools/route_lines.py
+      - tools/fetch_rail_osm.sh
       - .github/workflows/geometry.yml
   workflow_dispatch:
     inputs:
@@ -24,11 +25,23 @@ concurrency:
 jobs:
   route:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
-      - name: OpenStreetMap の線路から経路を求める
-        run: python3 tools/route_lines.py ${{ github.event.inputs.only }}
+      - name: 線路データのキャッシュ
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: osm/rail.geojsonseq
+          key: rail-osm-2026-12
+      - name: OpenStreetMap の国別データから線路を取り出す
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          sudo mkdir -p /mnt/osm && sudo chown "$USER" /mnt/osm
+          bash tools/fetch_rail_osm.sh
+      - name: 線路をたどって経路を求める
+        run: python3 tools/route_lines.py --local osm/rail.geojsonseq ${{ github.event.inputs.only }}
       - name: 結果をリポジトリに入れる
         if: always()
         run: |
