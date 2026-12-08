@@ -400,7 +400,7 @@ def route_part(wps, kind, v, is_conn):
     info["runs"] = runs
     if fails:
         info["approx_pieces"] = fails
-        if len(fails) * 2 >= len(cut) - 1:
+        if len(fails) == len(cut) - 1:
             return {"st": "mostly_approx", "fails": fails}
     return info
 
@@ -436,7 +436,7 @@ def route_piece(wps, kind, v, is_conn):
         main = sum(p[2] for p in path if p[3])
         fr = main / L if L else 0
         ok = L <= alen * 1.5 + 15
-        both_st = all(len(w) > 2 and w[2] == "s" for w in (wps[0], wps[-1]))
+        both_st = all(len(w) > 2 and w[2] == "s" for w in (wps[0], wps[-1])) and alen < 40
         if kind in ("高速新線", "一部開業", "建設中") and not is_conn and fr < 0.4 and not both_st:
             ok = False
         info = {"st": "ok" if ok else "suspect", "R": R, "len": round(L, 1), "alen": round(alen, 1), "fr": round(fr, 2),
