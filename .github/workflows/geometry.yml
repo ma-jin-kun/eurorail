@@ -119,6 +119,6 @@ jobs:
             echo "変わったところはありません"
           else
             git commit -m "線路の形を OpenStreetMap から作る"
-            git pull --rebase origin main
+            git pull --rebase -X theirs origin main
             git push
           fi
