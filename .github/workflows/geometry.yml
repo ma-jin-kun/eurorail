@@ -6,7 +6,6 @@ on:
     paths:
       - data/geo_in.json
       - tools/route_lines.py
-      - tools/fetch_rail_osm.sh
       - .github/workflows/geometry.yml
   workflow_dispatch:
     inputs:
@@ -23,24 +22,67 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  route:
+  extract:
+    name: 線路を取り出す（${{ matrix.c }}）
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        c: [united-kingdom, france, belgium, netherlands, luxembourg, germany, switzerland, austria, italy, spain,
+            portugal, denmark, sweden, norway, finland, poland, czech-republic, slovakia, hungary, serbia, greece,
+            estonia, latvia, lithuania]
     steps:
-      - uses: actions/checkout@v4
-      - name: 線路データのキャッシュ
+      - name: キャッシュ
         id: cache
         uses: actions/cache@v4
         with:
-          path: osm/rail.geojsonseq
-          key: rail-osm-2026-12
-      - name: OpenStreetMap の国別データから線路を取り出す
+          path: rail-${{ matrix.c }}.osm.pbf
+          key: rail-${{ matrix.c }}-2026-12
+      - name: Geofabrik の国別データから線路と駅だけを取り出す
         if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          C: ${{ matrix.c }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
-          sudo mkdir -p /mnt/osm && sudo chown "$USER" /mnt/osm
-          bash tools/fetch_rail_osm.sh
-      - name: 線路をたどって経路を求める
+          ok=0
+          for url in "https://download.geofabrik.de/europe/$C-latest.osm.pbf" \
+                     "https://download.openstreetmap.fr/extracts/europe/${C//-/_}-latest.osm.pbf"; do
+            if curl -sSfL --retry 4 --retry-all-errors --retry-delay 15 --connect-timeout 30 \
+                 -A "eurorail-geometry/1.0 (https://github.com/ma-jin-kun/eurorail)" -o in.osm.pbf "$url"; then
+              ok=1; echo "取得: $url"; break
+            fi
+          done
+          [ "$ok" = 1 ]
+          ls -lh in.osm.pbf
+          osmium tags-filter in.osm.pbf w/railway=rail,construction,proposed n/railway=station,halt -o "rail-$C.osm.pbf"
+          ls -lh "rail-$C.osm.pbf"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rail-${{ matrix.c }}
+          path: rail-${{ matrix.c }}.osm.pbf
+          retention-days: 3
+
+  route:
+    name: 線路をたどって経路を求める
+    needs: extract
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rail-*
+          merge-multiple: true
+          path: osm
+      - name: ひとつにまとめる
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          ls -lh osm
+          osmium merge osm/rail-*.osm.pbf -o osm/rail.osm.pbf
+          osmium export osm/rail.osm.pbf -f geojsonseq --geometry-types=linestring,point -a id -o osm/rail.geojsonseq
+          ls -lh osm/rail.geojsonseq
+      - name: 経路を求める
         run: python3 tools/route_lines.py --local osm/rail.geojsonseq ${{ github.event.inputs.only }}
       - name: 結果をリポジトリに入れる
         if: always()
