@@ -13,6 +13,10 @@ on:
         description: "やり直す線のid（空白で区切る。空なら変わったものだけ）"
         required: false
         default: ""
+      dump:
+        description: "調べるために周りの線路を書き出す線のid"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -88,13 +92,15 @@ jobs:
           osmium export osm/rail.osm.pbf -f geojsonseq --geometry-types=linestring,point -a id -o osm/rail.geojsonseq
           ls -lh osm/rail.geojsonseq
       - name: 経路を求める
+        env:
+          DUMP: ${{ github.event.inputs.dump }}
         run: python3 tools/route_lines.py --local osm/rail.geojsonseq ${{ github.event.inputs.only }}
       - name: 結果をリポジトリに入れる
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/geo_out.json || true
+          git add data/geo_out.json data/debug || true
           if git diff --cached --quiet; then
             echo "変わったところはありません"
           else

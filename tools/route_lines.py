@@ -14,6 +14,7 @@ GitHub Actions（.github/workflows/geometry.yml）から動かす。
 import heapq
 import json
 import math
+import os
 import pathlib
 import sys
 import time
@@ -364,6 +365,18 @@ def main():
         LOCAL = load_local(args[1])
         args = args[2:]
     inp = json.loads(IN.read_text(encoding="utf-8"))
+    dump = os.environ.get("DUMP", "").split()
+    if dump:
+        # 調べるために、線のまわりの線路をそのまま書き出す
+        d = ROOT / "data" / "debug"
+        d.mkdir(exist_ok=True)
+        for it in inp["lines"] + inp["conns"]:
+            if it["id"] in dump:
+                for k, wps in enumerate(it["parts"]):
+                    data = query([(w[0], w[1]) for w in wps], 8000)
+                    (d / f"{it['id']}-{k}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+                    log("書き出し", it["id"], k, len(data["elements"]))
+        return
     out = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     out.setdefault("lines", {})
     out.setdefault("conns", {})
