@@ -371,7 +371,7 @@ def runs_from_path(path, pos, is_conn):
 def route_part(wps, kind, v, is_conn):
     pts = [(w[0], w[1]) for w in wps]
     alen = plen(pts)
-    radii = (4000, 10000, 20000) if is_conn else (3000, 8000, 20000)
+    radii = (4000, 10000, 20000, 40000) if is_conn else (3000, 8000, 20000, 40000)
     last = None
     for R in radii:
         data = query(pts, R)
