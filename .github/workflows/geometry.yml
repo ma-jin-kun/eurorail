@@ -100,7 +100,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/geo_out.json data/debug || true
+          git add data/geo_out.json
+          if [ -d data/debug ]; then git add data/debug; fi
           if git diff --cached --quiet; then
             echo "変わったところはありません"
           else
