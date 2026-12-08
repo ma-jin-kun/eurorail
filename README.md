@@ -32,6 +32,7 @@
 - 白地図：Natural Earth（world-atlas）
 - 国旗：[flag-icons](https://github.com/lipis/flag-icons)（MIT）
 - 駅の位置：[Trainline の駅データ](https://github.com/trainline-eu/stations)（ODbL）
+- 地図の線：OpenStreetMap の線路の位置から作りました（地図データ © OpenStreetMap の貢献者、ODbL）。`data/geo_in.json` のおおよその経由地点をもとに、GitHub Actions（`.github/workflows/geometry.yml` と `tools/route_lines.py`）が Geofabrik の国別データから線路をたどり、`data/geo_out.json` に書きます
 - 予約の受付開始：[The Man in Seat 61「European train booking horizons」](https://www.seat61.com/european-train-booking-horizons.htm)
 - くわしい鉄道地図：地図データ © [OpenStreetMap](https://www.openstreetmap.org/copyright) の貢献者、鉄道の表示 [OpenRailwayMap](https://www.openrailwaymap.org/)（CC-BY-SA 2.0）、表示のしくみ [Leaflet](https://leafletjs.com/)（BSD-2-Clause）
 - 列車の写真：Wikimedia Commons。撮影者とライセンス（CC BY、CC BY-SA、CC0）は `data/photos.js` と、アプリの「出典」ページにあります

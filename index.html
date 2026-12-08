@@ -10,10 +10,10 @@
    PICTURE: 白地図に高速線を最高速度の色で引いた路線図。鉄研モードでは開業年のスライダーで線が伸びていく。
    COLOUR and TYPE: 墨の帯と紙色の地。300km/h以上=朱、250km/h台=山吹、200km/h台=藍、それ未満=灰。見出しは明朝、本文はゴシック。
    LAYOUT: 地図の画面は左に一覧、右に地図。狭い画面では地図が上、一覧が下。詳しい情報は下から出るカードで。 */
-:root{--ink:#1f2226;--ink2:#3a3f46;--muted:#5f656e;--paper:#f6f3ec;--card:#fffdf9;--line:#ddd5c6;--line2:#ebe5d9;--accent:#c8372d;--accent-d:#9e261e;--sea:#dde9ef;--land:#fffdf8;--out:#e6e0d4;--v300:#c8372d;--v250:#d98a1c;--v200:#2f6fb1;--v160:#7a7f87;--hd:52px;--r:10px;
+:root{--cn:#9aa0a8;--ink:#1f2226;--ink2:#3a3f46;--muted:#5f656e;--paper:#f6f3ec;--card:#fffdf9;--line:#ddd5c6;--line2:#ebe5d9;--accent:#c8372d;--accent-d:#9e261e;--sea:#dde9ef;--land:#fffdf8;--out:#e6e0d4;--v300:#c8372d;--v250:#d98a1c;--v200:#2f6fb1;--v160:#7a7f87;--hd:52px;--r:10px;
 --sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#ece7dd;--ink2:#d3ccbf;--muted:#a9a296;--paper:#17191c;--card:#202328;--line:#3b3f46;--line2:#2c3036;--accent:#ff6b5e;--accent-d:#ff8b80;--sea:#1c2a33;--land:#2f3338;--out:#24272b;--v300:#ff6b5e;--v250:#f2b64a;--v200:#6aa8f0;--v160:#9aa0a8;color-scheme:dark}}
-:root[data-theme=dark]{--ink:#ece7dd;--ink2:#d3ccbf;--muted:#a9a296;--paper:#17191c;--card:#202328;--line:#3b3f46;--line2:#2c3036;--accent:#ff6b5e;--accent-d:#ff8b80;--sea:#1c2a33;--land:#2f3338;--out:#24272b;--v300:#ff6b5e;--v250:#f2b64a;--v200:#6aa8f0;--v160:#9aa0a8;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#ece7dd;--ink2:#d3ccbf;--muted:#a9a296;--paper:#17191c;--card:#202328;--line:#3b3f46;--line2:#2c3036;--accent:#ff6b5e;--accent-d:#ff8b80;--sea:#1c2a33;--land:#2f3338;--out:#24272b;--v300:#ff6b5e;--v250:#f2b64a;--v200:#6aa8f0;--v160:#9aa0a8;--cn:#6f7680;color-scheme:dark}}
+:root[data-theme=dark]{--ink:#ece7dd;--ink2:#d3ccbf;--muted:#a9a296;--paper:#17191c;--card:#202328;--line:#3b3f46;--line2:#2c3036;--accent:#ff6b5e;--accent-d:#ff8b80;--sea:#1c2a33;--land:#2f3338;--out:#24272b;--v300:#ff6b5e;--v250:#f2b64a;--v200:#6aa8f0;--v160:#9aa0a8;--cn:#6f7680;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -132,7 +132,7 @@ main{max-width:1400px;margin:0 auto;padding:14px 16px 60px}
 #svg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 #land path{fill:var(--out);stroke:var(--line);stroke-width:.4}#land path.in{fill:var(--land)}
 #lns polyline,#hl polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-#lns .ln{stroke-width:3.2}#lns .up{stroke-width:1.8}#lns .fut{stroke-dasharray:5 4;stroke-width:2.4}#lns .pln{stroke-dasharray:1.5 4;stroke-width:2.6}
+#lns .cn{stroke:var(--cn);stroke-width:1.3}#hl .cn{stroke:var(--ink2);stroke-width:3.4}#lns .ln{stroke-width:3.2}#lns .up{stroke-width:1.8}#lns .fut{stroke-dasharray:5 4;stroke-width:2.4}#lns .pln{stroke-dasharray:1.5 4;stroke-width:2.6}
 .v300{stroke:var(--v300)}.v250{stroke:var(--v250)}.v200{stroke:var(--v200)}.v160{stroke:var(--v160)}
 #lns.dim polyline{opacity:.25}
 #hl polyline{stroke-width:6}#hl polyline.ring{stroke:var(--ink);stroke-width:9;opacity:.18}
@@ -174,6 +174,7 @@ main{max-width:1400px;margin:0 auto;padding:14px 16px 60px}
         <div><span class="k" style="border-color:var(--v200)"></span>200〜249km/h</div>
         <div class="opt"><span class="k" style="border-color:var(--v160)"></span>200km/h未満</div>
         <div class="opt"><span class="k" style="border-top-style:dashed;border-color:var(--ink2)"></span>建設中・計画中</div>
+        <div class="opt"><span class="k" style="border-top-width:2px;border-color:var(--cn)"></span>高速列車が走る在来線</div>
       </div>
       <button id="to-detail">くわしい鉄道地図</button>
       <div id="tip"></div>
@@ -244,9 +245,9 @@ td.w{font-weight:700}td.n{min-width:16em}
     <ul>
       <li>高速線：英語版Wikipedia「List of high-speed railway lines」（2026年11月版）、ドイツ語版Wikipediaの各路線の記事、報道（シュトゥットガルト21の延期、ブレシア＝ヴェローナ高速線、ラシュタット・トンネル、レール・バルティカ）</li>
       <li>列車：Wikipedia日本語版・英語版の各記事、英語版「List of high-speed trains」、報道（TGV Mの営業開始など）</li>
-      <li>駅の位置：<a href="https://github.com/trainline-eu/stations">Trainline の駅データ</a>（ODbLライセンス）。ベオグラード中央駅だけ手で入力</li>
+      <li>駅の位置：<a href="https://github.com/trainline-eu/stations">Trainline の駅データ</a>（ODbLライセンス）。OpenStreetMap の駅と比べて、ずれていたヘルシンキ中央駅、レンヌ駅、ベオグラード中央駅を直しました</li>
       <li>予約の受付開始：<a href="https://www.seat61.com/european-train-booking-horizons.htm">The Man in Seat 61「European train booking horizons」</a></li>
-      <li>地図の線：主な経由地を結んだおおよその形です。正確な線路の形は「くわしい鉄道地図」で見られます。</li>
+      <li>地図の線：OpenStreetMap の線路の位置（2026年12月のデータ、Geofabrik の国別データ）から作りました。地図データ © OpenStreetMap の貢献者（ODbL）。建設中・計画中の線と、地図データでたどれなかった一部の区間だけは、主な経由地を結んだおおよその形です。</li><li>細い灰色の線：高速列車が乗り入れる在来線（高速線と駅のあいだなど）です。</li>
     </ul>
     <h2>地図と画像</h2>
     <ul>
@@ -327,7 +328,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const M=window.MAP,R=window.RAIL,NS='http://www.w3.org/2000/svg';
 const FL=new Set(['gb','fr','de','it','es','at','ch','se','fi','pl','cz','pt','gr','rs','be','nl','dk','no','hu','sk','lu','ee','lv','lt']);
 const flag=c=>FL.has(c)?`<img class="flag" src="flags/${c}.svg" alt="">`:'';
-const ST={},LN={},TR={},SC={};R.stations.forEach(s=>ST[s.id]=s);R.lines.forEach(l=>LN[l.id]=l);R.trains.forEach(t=>TR[t.id]=t);R.sections.forEach(s=>SC[s.id]=s);
+const ST={},LN={},TR={},SC={};R.stations.forEach(s=>ST[s.id]=s);R.lines.forEach(l=>LN[l.id]=l);const CN={};(R.conns||[]).forEach(c=>CN[c.id]=c);R.trains.forEach(t=>TR[t.id]=t);R.sections.forEach(s=>SC[s.id]=s);
 const OPEN=l=>l.cat==='高速新線'||l.cat==='改良線'||l.cat==='一部開業';
 const BANDJ={v300:'300km/h以上',v250:'250〜299km/h',v200:'200〜249km/h',v160:'200km/h未満'};
 const gmap=(la,lo)=>`https://www.google.com/maps/search/?api=1&query=${la}%2C${lo}`;
@@ -357,6 +358,8 @@ window.addEventListener('hashchange',()=>{if(cur)closeSheet();show();window.scro
 /* ---- static hero map ---- */
 function drawStatic(svg){const vb=[300,168,468,480];svg.setAttribute('viewBox',vb.join(' '));svg.setAttribute('preserveAspectRatio','xMidYMid meet');
   let h=`<rect x="${vb[0]-400}" y="${vb[1]-400}" width="${vb[2]+800}" height="${vb[3]+800}" fill="var(--sea)"/>`+M.land.map(l=>`<path d="${l.d}" fill="${l.s?'var(--land)':'var(--out)'}" stroke="var(--line)" stroke-width=".4"/>`).join('');
+  const cgs=[...(R.conns||[]).flatMap(c=>c.geo),...R.lines.filter(OPEN).flatMap(l=>l.cg||[])];
+  for(const g of cgs)h+=`<polyline points="${g.join(' ')}" fill="none" stroke="var(--cn)" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>`;
   for(const l of R.lines){if(!OPEN(l))continue;for(const g of l.geo){h+=`<polyline points="${g.join(' ')}" fill="none" stroke="var(--${l.b})" stroke-width="${l.cat==='改良線'?1.1:2}" stroke-linecap="round" stroke-linejoin="round"/>`;}}
   for(const s of R.stations)if(s.m)h+=`<circle cx="${s.x}" cy="${s.y}" r="1.5" fill="var(--ink)"/>`;
   const lab=['par_lyon','lon_stp','mad_ato','roma','ber','wien','milano','bcn','fra','stockholm'];
@@ -373,7 +376,9 @@ let s=1,tx=0,ty=0;
 function initMap(){if(mapReady){requestAnimationFrame(apply);return;}mapReady=true;
   svg.setAttribute('viewBox',M.vb.join(' '));const sea=$('#sea');sea.setAttribute('x',VX-2000);sea.setAttribute('y',VY-2000);sea.setAttribute('width',VW+4000);sea.setAttribute('height',VH+4000);
   $('#land').innerHTML=M.land.map(l=>`<path d="${l.d}" class="${l.s?'in':''}"></path>`).join('');
-  let a='',b='';for(const l of R.lines){const c=(OPEN(l)?(l.cat==='改良線'?'up':'ln'):(l.cat==='計画中'?'pln':'fut'))+' '+l.b;
+  let a='',b='';for(const c of R.conns||[])for(const g of c.geo)a+=`<polyline data-c="${c.id}" class="cn" points="${g.join(' ')}"></polyline>`;
+  for(const l of R.lines)for(const g of l.cg||[])a+=`<polyline data-l="${l.id}" class="cn" points="${g.join(' ')}"></polyline>`;
+  for(const l of R.lines){const c=(OPEN(l)?(l.cat==='改良線'?'up':'ln'):(l.cat==='計画中'?'pln':'fut'))+' '+l.b;
     for(const g of l.geo){a+=`<polyline data-l="${l.id}" class="${c}" points="${g.join(' ')}"></polyline>`;b+=`<polyline data-l="${l.id}" points="${g.join(' ')}"></polyline>`;}}
   $('#lns').innerHTML=a;$('#hit').innerHTML=b;
   $('#sts').innerHTML=R.stations.map(s=>`<circle data-s="${s.id}" class="${s.m?'m':''}" cx="${s.x}" cy="${s.y}"></circle>`).join('')+R.stations.map(s=>`<circle data-s="${s.id}" class="h" cx="${s.x}" cy="${s.y}"></circle>`).join('');
@@ -416,7 +421,7 @@ window.addEventListener('resize',()=>{if(mapReady)apply();});
 function tip(h,e){const t=$('#tip');if(!h){t.style.display='none';svg.style.cursor='';return;}const r=$('#mmap').getBoundingClientRect();
   t.textContent=h.s?ST[h.s].ja:LN[h.l].ja+'（'+LN[h.l].v+'km/h）';t.style.display='block';t.style.left=Math.min(e.clientX-r.left+12,r.width-270)+'px';t.style.top=(e.clientY-r.top+14)+'px';svg.style.cursor='pointer';}
 function vis(l){if(OPEN(l)){if(l.cat==='改良線'&&!F.up)return false;return (l.y0||0)<=F.year;}if(!F.fut||F.year<2026)return false;if(F.year===2026)return true;return l.yf!=null?l.yf<=F.year:F.year===2040;}
-function filterLines(){for(const p of $$('#lns polyline,#hit polyline'))p.style.display=vis(LN[p.dataset.l])?'':'none';
+function filterLines(){for(const p of $$('#lns polyline,#hit polyline'))if(p.dataset.l)p.style.display=vis(LN[p.dataset.l])?'':'none';
   $('#yrv').textContent=F.year;const ms=MS.filter(m=>m[0]<=F.year).pop();$('#yrcap').textContent=ms?ms[1]:'';}
 const MS=[[1976,'1976年：イギリスで、ディーゼルの高速列車が201km/hで走り始める'],[1977,'1977年：イタリアで、ローマ〜フィレンツェの高速新線（ディレッティッシマ）が一部開業'],[1981,'1981年：フランスでTGVが走り始める（パリ〜リヨン）'],[1991,'1991年：ドイツでICEが走り始める'],[1992,'1992年：スペインでAVEが走り始める（マドリード〜セビリア）'],[1994,'1994年：英仏海峡トンネルが開通し、ユーロスターが走り始める'],[2007,'2007年：LGV東ヨーロッパ線が開業。TGVが時速574.8kmの世界記録'],[2009,'2009年：オランダとベルギーの高速線が開業し、イタリアの南北の高速線がつながる'],[2016,'2016年：世界最長の鉄道トンネル、ゴッタルド・ベーストンネルが開通'],[2022,'2022年：ヴェンドリンゲン〜ウルム高速線が開業'],[2025,'2025年：オーストリアのコーラルム線が開業'],[2026,'2026年：いま。12月13日にラシュタット・トンネルが開通する予定'],[2027,'2027年〜：ここから先は予定。点線は建設中、細かい点線は計画中'],[2040,'2040年：EUが高速鉄道網の完成を目指す年']];
 $('#yr').addEventListener('input',e=>{F.year=+e.target.value;if(F.year>2026&&!F.fut){F.fut=true;$('#f-fut').setAttribute('aria-pressed','true');}filterLines();renderPanel();});
@@ -436,8 +441,12 @@ function renderPanel(){$$('#v-map .tabs button').forEach(b=>b.setAttribute('aria
     for(const co of COORD)if(g[co]){h+=`<div class="grp">${flag(ccOf[co])}${esc(co)}</div>`+g[co].map(x=>`<button class="it${sel?.st===x.id?' act':''}" data-sta="${x.id}"><b>${esc(x.ja)}</b><span class="r"></span><span class="s">${esc(x.tr)}</span></button>`).join('');}}
   $('#plist').innerHTML=h||'<p class="muted">見つかりませんでした。別のことばで探してみてください。</p>';}
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;if(b.dataset.sec)openSection(b.dataset.sec);else if(b.dataset.line)openLine(b.dataset.line);else if(b.dataset.sta)openStation(b.dataset.sta);});
-function highlight(ids,stIds){const lns=$('#lns');lns.classList.toggle('dim',!!(ids&&ids.length));let h='';const xs=[],ys=[];
-  for(const id of ids||[]){const l=LN[id];for(const g of l.geo){h+=`<polyline class="ring" points="${g.join(' ')}"></polyline><polyline class="${l.b}" points="${g.join(' ')}"></polyline>`;for(let i=0;i<g.length;i+=2){xs.push(g[i]);ys.push(g[i+1]);}}}
+function highlight(ids,stIds,hg){const lns=$('#lns');lns.classList.toggle('dim',!!((ids&&ids.length)||(hg&&hg.length)));let h='';const xs=[],ys=[];
+  const add=g=>{for(let i=0;i<g.length;i+=2){xs.push(g[i]);ys.push(g[i+1]);}};
+  if(hg){for(const [cls,g] of hg){if(cls!=='cn')h+=`<polyline class="ring" points="${g.join(' ')}"></polyline>`;h+=`<polyline class="${cls}" points="${g.join(' ')}"></polyline>`;add(g);}ids=[];}
+  for(const id of ids||[]){const l=LN[id],c=CN[id];
+    for(const g of (c?c.geo:l.cg||[])){h+=`<polyline class="cn" points="${g.join(' ')}"></polyline>`;add(g);}
+    if(l)for(const g of l.geo){h+=`<polyline class="ring" points="${g.join(' ')}"></polyline><polyline class="${l.b}" points="${g.join(' ')}"></polyline>`;add(g);}}
   $('#hl').innerHTML=h;$$('#sts circle').forEach(c=>c.classList.toggle('sel',!c.classList.contains('h')&&(stIds||[]).includes(c.dataset.s)));
   for(const id of stIds||[]){xs.push(ST[id].x);ys.push(ST[id].y);}return [xs,ys];}
 function clearHL(){sel=null;if(mapReady){highlight([],[]);apply();renderPanel();}}
@@ -453,7 +462,7 @@ $('#sin').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(
   if(k==='t')openTrain(id);else{if(location.hash!=='#map'){location.hash='#map';}setTimeout(()=>{if(k==='c')openSection(id);else if(k==='s')openStation(id);else if(k==='l')openLine(id);},60);}});
 const tchips=ids=>ids.map(id=>`<button class="tchip" data-go="t:${id}">${esc(TR[id].ja)}</button>`).join('');
 function onMap(){return mapReady&&document.body.dataset.view==='map';}
-function focusMap(ids,stIds,extra,pad){if(!onMap())return;mapIntoView();const [xs,ys]=highlight(ids,stIds);if(extra){xs.push(...extra[0]);ys.push(...extra[1]);}fitPts(xs,ys,pad);renderPanel();}
+function focusMap(ids,stIds,extra,pad,hg){if(!onMap())return;mapIntoView();const [xs,ys]=highlight(ids,stIds,hg&&hg.length?hg:null);if(extra){xs.push(...extra[0]);ys.push(...extra[1]);}fitPts(xs,ys,pad);renderPanel();}
 function openStation(id,keep){const x=ST[id];sel={st:id};
   const secs=R.sections.filter(c=>c.a===id||c.b===id);
   let h=`<h2 id="sh-t">${esc(x.ja)}</h2><p class="lo">${flag(x.cc)} ${esc(x.lo)} ・ ${esc(x.city)} ・ ${esc(x.co)}</p>`;
@@ -465,12 +474,12 @@ function openStation(id,keep){const x=ST[id];sel={st:id};
 function openSection(id,keep){const c=SC[id],a=ST[c.a],b=ST[c.b];sel={sec:id};
   let h=`<h2 id="sh-t">${esc(a.city)}〜${esc(b.city)}</h2><p class="lo">${esc(a.ja)} → ${esc(b.ja)}</p>`;
   h+=`<p class="big">${esc(c.t)}</p><p class="small ${c.ok?'ok':'muted'}" style="margin:0">${c.ok?'時刻表や発表で確かめた時間':'いちばん速い列車の目安（公式の時刻表でまだ確かめていません）'}</p>`;
-  h+=`<dl class="kv"><dt>本数の目安</dt><dd>${esc(c.f)}</dd><dt>主な列車</dt><dd>${esc(c.tr)}</dd><dt>予約の受付開始</dt><dd>${esc(c.bk)}</dd><dt>通る線</dt><dd>${c.via.length?c.via.map(v=>`<a href="#map" data-go="l:${v}">${esc(LN[v].ja)}</a>`).join('、'):esc(c.vt)}</dd></dl>`;
+  h+=`<dl class="kv"><dt>本数の目安</dt><dd>${esc(c.f)}</dd><dt>主な列車</dt><dd>${esc(c.tr)}</dd><dt>予約の受付開始</dt><dd>${esc(c.bk)}</dd><dt>通る線</dt><dd>${c.via.length?c.via.map(v=>CN[v]?`<span class="muted">${esc(CN[v].ja)}</span>`:`<a href="#map" data-go="l:${v}">${esc(LN[v].ja)}</a>`).join('、'):esc(c.vt)}</dd></dl>`;
   if(c.tl.length)h+=`<div class="links">${tchips(c.tl)}</div>`;
   if(c.memo)h+=`<p class="note">${esc(c.memo)}</p>`;
   h+=`<p class="g-only small muted">予約の受付開始より前に探すと、列車が「ない」ように見えることがあります。安い切符の多くは、予約した列車にしか乗れません。</p>`;
   h+=`<div class="links">${ext(groute(a,b),'Googleマップで経路を調べる')}${ext('https://int.bahn.de/en','時刻を調べる（ドイツ鉄道のヨーロッパの時刻表）')}</div>`;
-  openSheet(h,['c',id]);if(!keep)focusMap(c.via,[c.a,c.b],[[a.x,b.x],[a.y,b.y]],20);}
+  openSheet(h,['c',id]);if(!keep)focusMap(c.via,[c.a,c.b],[[a.x,b.x],[a.y,b.y]],20,c.hg);}
 function openLine(id,keep){const l=LN[id];sel={l:id};
   let h=`<h2 id="sh-t">${esc(l.ja)}</h2><p class="lo">${l.cc.map(flag).join(' ')} ${esc(l.lo)} ・ ${esc(l.co)}</p>`;
   h+=`<p class="big" style="color:var(--${l.b})">${l.v}<span style="font-size:18px"> km/h</span></p><p class="small muted" style="margin:0">最高速度（${esc(BANDJ[l.b])}）</p>`;
@@ -478,7 +487,7 @@ function openLine(id,keep){const l=LN[id];sel={l:id};
   if(l.memo)h+=`<p class="note">${esc(l.memo)}</p>`;
   const secs=R.sections.filter(c=>c.via.includes(id));if(secs.length)h+=`<h3>この線を通る主な区間</h3><div class="links">${secs.map(c=>`<button data-go="c:${c.id}">${esc(ST[c.a].city)}〜${esc(ST[c.b].city)}</button>`).join('')}</div>`;
   if(l.wiki)h+=`<div class="links">${ext(l.wiki,/ja\.wiki/.test(l.wiki)?'Wikipedia（日本語）':'Wikipedia（英語）')}</div>`;
-  h+=`<p class="small muted">地図の線は主な経由地を結んだおおよその形です。</p>`;
+  h+=`<p class="small muted">${l.osm?'線の形は OpenStreetMap の線路の位置からとったものです。細い灰色は、駅まで乗り入れる在来線です。':'この線はまだ線路がないか、地図のデータにないため、主な経由地を結んだおおよその形です。'}</p>`;
   openSheet(h,['l',id]);if(!keep)focusMap([id],[],null,25);}
 
 /* ---- trains ---- */
