@@ -90,7 +90,7 @@ def weight(tags, kind, v):
     hs = tags.get("highspeed") == "yes"
     usage = tags.get("usage", "")
     if kind in ("高速新線", "一部開業"):
-        thr = 200 if v >= 250 else 160
+        thr = 200 if v >= 250 else 160 if v >= 200 else 100
         if rw == "rail" and (hs or ms >= thr):
             return 1.0, True
         if rw == "rail":
@@ -157,7 +157,7 @@ def load_local(path):
             if p.get("service") in ("yard", "siding") or p.get("usage") in ("industrial", "military", "test", "tourism"):
                 continue
             coords = [(c[1], c[0]) for c in g["coordinates"]]
-            tags = {k: p[k] for k in ("railway", "highspeed", "maxspeed", "usage", "service", "name") if k in p}
+            tags = {k: p[k] for k in ("railway", "highspeed", "maxspeed", "usage", "service", "name", "tunnel") if k in p}
             i = len(ways)
             ways.append((coords, tags))
             for c in {(math.floor(la * 10), math.floor(lo * 10)) for la, lo in coords}:
@@ -204,6 +204,7 @@ def query_local(pts, R):
 def build_graph(data, kind, v):
     adj = {}
     pos = {}
+    tunnel = set()
     for w in data.get("elements", []):
         if w.get("type") != "way" or "geometry" not in w:
             continue
@@ -212,6 +213,8 @@ def build_graph(data, kind, v):
         for i, n in enumerate(nodes):
             if geom[i]:
                 pos[n] = (geom[i]["lat"], geom[i]["lon"])
+        if w.get("tags", {}).get("tunnel") not in (None, "no"):
+            tunnel.update(nodes)
         for i in range(len(nodes) - 1):
             a, b = nodes[i], nodes[i + 1]
             if a not in pos or b not in pos:
@@ -219,6 +222,7 @@ def build_graph(data, kind, v):
             d = km(pos[a], pos[b])
             adj.setdefault(a, []).append((b, d * f, d, main))
             adj.setdefault(b, []).append((a, d * f, d, main))
+    build_graph.tunnel = tunnel
     return adj, pos
 
 
@@ -233,6 +237,56 @@ def nearest(pos, adj, p, prefer_main, limit):
         if d < bd:
             best, bd = n, d
     return (best, bd) if bd <= limit else (None, bd)
+
+
+def components(adj):
+    comp, cid = {}, 0
+    for n in adj:
+        if n in comp:
+            continue
+        cid += 1
+        stack = [n]
+        comp[n] = cid
+        while stack:
+            u = stack.pop()
+            for v, *_ in adj[u]:
+                if v not in comp:
+                    comp[v] = cid
+                    stack.append(v)
+    return comp
+
+
+def candidates(pos, adj, p, limit, prefer_main, station, tunnel_nodes):
+    out = []
+    for n, q in pos.items():
+        if abs(q[0] - p[0]) > 0.25 or abs(q[1] - p[1]) > 0.4:
+            continue
+        d = km(p, q)
+        if d > limit:
+            continue
+        cost = d
+        if prefer_main and not any(e[3] for e in adj.get(n, [])):
+            cost += 3
+        if station and n in tunnel_nodes:
+            cost += 1  # 地下の別の路線（RER など）に吸い付かないように
+        out.append((cost, d, n))
+    out.sort()
+    return out[:400]
+
+
+def pick_ends(pos, adj, comp, ca, cb):
+    best = None
+    besta, bestb = {}, {}
+    for c, d, n in ca:
+        besta.setdefault(comp[n], (c, d, n))
+    for c, d, n in cb:
+        bestb.setdefault(comp[n], (c, d, n))
+    for k in besta:
+        if k in bestb:
+            cost = besta[k][0] + bestb[k][0]
+            if best is None or cost < best[0]:
+                best = (cost, besta[k], bestb[k])
+    return best
 
 
 def dijkstra(adj, s, t):
@@ -315,7 +369,7 @@ def runs_from_path(path, pos, is_conn):
 def route_part(wps, kind, v, is_conn):
     pts = [(w[0], w[1]) for w in wps]
     alen = plen(pts)
-    radii = (4000, 10000) if is_conn else (3000, 8000)
+    radii = (4000, 10000, 20000) if is_conn else (3000, 8000, 20000)
     last = None
     for R in radii:
         data = query(pts, R)
@@ -323,20 +377,18 @@ def route_part(wps, kind, v, is_conn):
         if not adj:
             last = {"st": "no_data", "R": R}
             continue
-        ends = []
+        comp = components(adj)
+        cands = []
         for i in (0, -1):
             w = wps[i]
             station = len(w) > 2 and w[2] == "s"
-            if station or is_conn:
-                n, d = nearest(pos, adj, pts[i], False, 2.5 if station else 5)
-            else:
-                n, d = nearest(pos, adj, pts[i], True, 4)
-                if n is None:
-                    n, d = nearest(pos, adj, pts[i], False, 6)
-            ends.append((n, d))
-        if ends[0][0] is None or ends[1][0] is None:
-            last = {"st": "no_end", "R": R, "d": [round(e[1], 1) for e in ends]}
+            limit = 2.5 if station else 6
+            cands.append(candidates(pos, adj, pts[i], limit, not (station or is_conn), station, build_graph.tunnel))
+        pe = pick_ends(pos, adj, comp, cands[0], cands[1])
+        if pe is None:
+            last = {"st": "no_end", "R": R, "n": [len(c) for c in cands]}
             continue
+        ends = [(pe[1][2], pe[1][1]), (pe[2][2], pe[2][1])]
         path = dijkstra(adj, ends[0][0], ends[1][0])
         if not path:
             last = {"st": "no_path", "R": R}
